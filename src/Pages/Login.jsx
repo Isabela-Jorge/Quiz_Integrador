@@ -5,13 +5,41 @@ export default function Login({ onGoToCadastro }) {
   // Guarda o usuário e a senha digitados.
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
+  const [erroSenha, setErroSenha] = useState("");
 
   // Controla a exibição da senha.
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
   // Executa quando o formulário é enviado.
   function handleLogin(event) {
-    event.preventDefault();
+  event.preventDefault();
+
+  if (senha.length < 6) {
+    setErroSenha("A senha deve ter no mínimo 6 caracteres.");
+    return;
+  }
+
+  if (senha.length > 8) {
+    setErroSenha("A senha deve ter no máximo 8 caracteres.");
+    return;
+  }
+
+  setErroSenha("");
+
+  // A autenticação será conectada ao backend depois.
+  console.log("Usuário:", usuario);
+  console.log("Senha preenchida:", senha);
+}
+    // Valida o tamanho da senha.
+    if (senha.length < 6) {
+      alert("A senha deve ter no mínimo 6 caracteres.");
+      return;
+    }
+
+    if (senha.length > 8) {
+      alert("A senha deve ter no máximo 8 caracteres.");
+      return;
+    }
 
     // A autenticação será conectada ao backend depois.
     console.log("Usuário:", usuario);
@@ -98,7 +126,10 @@ export default function Login({ onGoToCadastro }) {
                     autoComplete="current-password"
                     required
                     value={senha}
-                    onChange={(event) => setSenha(event.target.value)}
+                    onChange={(event) => {
+                      setSenha(event.target.value);
+                      setErroSenha("");
+                    }}
                     className="w-full bg-transparent text-gray-800 outline-none placeholder:text-gray-400"
                   />
 
@@ -111,6 +142,12 @@ export default function Login({ onGoToCadastro }) {
                     {mostrarSenha ? "Ocultar" : "Mostrar"}
                   </button>
                 </div>
+
+                {erroSenha && (
+               <p className="mt-2 text-sm text-red-600" role="alert">
+               {erroSenha}
+              </p>
+                  )}
 
                 {/* Botões de recuperação e entrada */}
                 <div className="flex items-center justify-between gap-3">
@@ -160,4 +197,3 @@ export default function Login({ onGoToCadastro }) {
       </section>
     </main>
   );
-}
