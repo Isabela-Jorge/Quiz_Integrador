@@ -1,0 +1,17 @@
+const express = require("express");
+const cors = require("cors");
+
+const healthRoutes = require("./routes/health.routes");
+const disciplinaRoutes = require("./routes/disciplina.routes");
+
+const app = express();
+
+// Middlewares
+app.use(cors());
+app.use(express.json());
+
+// Rotas
+app.use("/api/health", healthRoutes);
+app.use("/api/disciplinas", disciplinaRoutes);
+
+module.exports = app;
