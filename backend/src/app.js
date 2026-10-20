@@ -3,6 +3,7 @@ const cors = require("cors");
 
 const healthRoutes = require("./routes/health.routes");
 const disciplinaRoutes = require("./routes/disciplina.routes");
+const quizRoutes = require("./routes/quiz.routes");
 
 const app = express();
 
@@ -13,5 +14,6 @@ app.use(express.json());
 // Rotas
 app.use("/api/health", healthRoutes);
 app.use("/api/disciplinas", disciplinaRoutes);
+app.use("/api/quizzes", quizRoutes);
 
 module.exports = app;
