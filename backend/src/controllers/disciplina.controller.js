@@ -15,6 +15,36 @@ const listarDisciplinas = async (req, res) => {
     }
 };
 
+const buscarDisciplinaPorId = async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return res.status(400).json({
+                mensagem: "ID da disciplina inválido."
+            });
+        }
+
+        const disciplina = await DisciplinaModel.buscarDisciplinaPorId(id);
+
+        if (!disciplina) {
+            return res.status(404).json({
+                mensagem: "Disciplina não encontrada."
+            });
+        }
+
+        return res.status(200).json(disciplina);
+
+    } catch (erro) {
+        console.error("Erro ao buscar disciplina:", erro.message);
+
+        return res.status(500).json({
+            mensagem: "Erro interno ao buscar disciplina."
+        });
+    }
+};
+
 module.exports = {
-    listarDisciplinas
+    listarDisciplinas,
+    buscarDisciplinaPorId
 };

@@ -8,6 +8,16 @@ const listarDisciplinas = async () => {
     return rows;
 };
 
+const buscarDisciplinaPorId = async (id) => {
+    const [rows] = await pool.execute(
+        "SELECT id, nome, descricao FROM disciplina WHERE id = ?",
+        [id]
+    );
+
+    return rows[0] || null;
+};
+
 module.exports = {
-    listarDisciplinas
+    listarDisciplinas,
+    buscarDisciplinaPorId
 };
