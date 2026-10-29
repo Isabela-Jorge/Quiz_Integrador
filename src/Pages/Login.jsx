@@ -1,4 +1,5 @@
 import { useState } from "react";
+import miniEinstein from "../assets/Einteins/miniEinstein-boasVindas.png";
 
 export default function AuthContainer() {
   const [isLogin, setIsLogin] = useState(true);
@@ -109,7 +110,13 @@ export default function AuthContainer() {
             onSubmit={handleLogin}
             className="w-full max-w-[350px] flex flex-col items-center"
           >
-            <h1 className="text-[34px] font-bold text-[#8d185d] mb-5">
+            <img
+              src={miniEinstein} // <-- Usando a variável importada sem aspas
+              alt="Mini Einstein"
+              className="w-20 h-auto mb-4 object-contain"
+            />
+
+            <h1 className="text-[34px] font-bold text-[#8d185d] mb-3">
               Entrar
             </h1>
             <p className="text-[13px] text-[#8d185d] mb-6">
@@ -173,7 +180,6 @@ export default function AuthContainer() {
             <p className="text-[13px] text-[#8d185d] mb-4">
               Preencha os dados abaixo
             </p>
-
             <input
               type="text"
               placeholder="Nome completo"
@@ -185,7 +191,6 @@ export default function AuthContainer() {
               disabled={carregando}
               className="w-full h-[42px] bg-[#f7f0f4] text-[#8d185d] rounded-[7px] px-[15px] mb-3 text-[14px] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
             />
-
             <input
               type="text"
               placeholder="Nome de usuario"
@@ -202,7 +207,6 @@ export default function AuthContainer() {
               title="Use de 3 a 20 caracteres: letras, números ou _"
               className="w-full h-[42px] bg-[#f7f0f4] text-[#8d185d] rounded-[7px] px-[15px] mb-3 text-[14px] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
             />
-
             <input
               type="email"
               placeholder="E-mail"
@@ -214,7 +218,6 @@ export default function AuthContainer() {
               disabled={carregando}
               className="w-full h-[42px] bg-[#f7f0f4] text-[#8d185d] rounded-[7px] px-[15px] mb-3 text-[14px] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
             />
-
             <input
               type="password"
               placeholder="Senha"
@@ -226,7 +229,6 @@ export default function AuthContainer() {
               disabled={carregando}
               className="w-full h-[42px] bg-[#f7f0f4] text-[#8d185d] rounded-[7px] px-[15px] mb-3 text-[14px] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
             />
-
             {erro && !isLogin && (
               <p
                 role="alert"
@@ -235,7 +237,6 @@ export default function AuthContainer() {
                 {erro}
               </p>
             )}
-
             <button
               type="submit"
               disabled={carregando}
