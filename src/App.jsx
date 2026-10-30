@@ -1,8 +1,11 @@
-import Login from "./pages/Login";
+import Perfil from "./Pages/Perfil";
 
 function App() {
-  return <Login />;
+  return (
+    <div>
+      <Perfil />
+    </div>
+  );
 }
 
 export default App;
-
