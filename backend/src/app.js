@@ -5,6 +5,7 @@ const healthRoutes = require("./routes/health.routes");
 const disciplinaRoutes = require("./routes/disciplina.routes");
 const quizRoutes = require("./routes/quiz.routes");
 const questaoRoutes = require("./routes/questao.routes");
+const authRoutes = require("./routes/auth.routes");
 
 const app = express();
 
@@ -17,5 +18,6 @@ app.use("/api/health", healthRoutes);
 app.use("/api/disciplinas", disciplinaRoutes);
 app.use("/api/quizzes", quizRoutes);
 app.use("/api/questoes", questaoRoutes);
+app.use("/api/auth", authRoutes);
 
 module.exports = app;
