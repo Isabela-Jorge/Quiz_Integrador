@@ -1,36 +1,74 @@
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import miniEinstein from "../assets/Einteins/miniEinstein-boasVindas.png";
 
 export default function AuthContainer() {
   const [isLogin, setIsLogin] = useState(true);
 
+  //ocultação de senhas
+  const [mostrarSenhaLogin, setMostrarSenhaLogin] = useState(false);
+  const [mostrarSenhaCadastro, setMostrarSenhaCadastro] = useState(false);
+
   // Estados de Login
-  const [emailLogin, setEmailLogin] = useState("");
+  const [usuarioLogin, setUsuarioLogin] = useState("");
   const [senhaLogin, setSenhaLogin] = useState("");
 
   // Estados de Cadastro
   const [nomeCadastro, setNomeCadastro] = useState("");
+  const [usuarioCadastro, setUsuarioCadastro] = useState("");
   const [emailCadastro, setEmailCadastro] = useState("");
   const [senhaCadastro, setSenhaCadastro] = useState("");
-  const [userName, setUserName] = useState("");
 
+  // Estados gerais
   const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
   const [carregando, setCarregando] = useState(false);
 
+  // Validações
+  const validarUsuario = (usuario) => {
+    return /^[A-Za-z0-9_]{3,20}$/.test(usuario);
+  };
+
+  const validarSenha = (senha) => {
+    return /^[A-Za-z0-9]{6,8}$/.test(senha);
+  };
+
+  const validarEmail = (email) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
+  // Alternar entre Login e Cadastro
   const trocarModo = (estadoDesejado) => {
     setIsLogin(estadoDesejado);
     setErro("");
+    setSucesso("");
   };
 
+  // LOGIN
   const handleLogin = async (e) => {
     e.preventDefault();
-    setErro("");
 
-    if (!emailLogin.trim() || !emailLogin.includes("@")) {
-      setErro("Digite um e-mail válido.");
+    setErro("");
+    setSucesso("");
+
+    if (!usuarioLogin.trim()) {
+      setErro("Digite seu nome de usuário.");
       return;
     }
-    if (!/^[A-Za-z0-9]{6,8}$/.test(senhaLogin)) {
+
+    if (!validarUsuario(usuarioLogin)) {
+      setErro(
+        "O usuário deve ter de 3 a 20 caracteres, usando letras, números ou _.",
+      );
+      return;
+    }
+
+    if (!senhaLogin.trim()) {
+      setErro("Digite sua senha.");
+      return;
+    }
+
+    if (!validarSenha(senhaLogin)) {
       setErro(
         "A senha deve ter de 6 a 8 caracteres, contendo somente letras e números.",
       );
@@ -39,15 +77,27 @@ export default function AuthContainer() {
 
     try {
       setCarregando(true);
-      const resposta = await fetch("INSIRA_A_URL_DA_API_LOGIN", {
+
+      const resposta = await fetch("SUA_URL_DA_API_LOGIN", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: emailLogin, senha: senhaLogin }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          usuario: usuarioLogin,
+          senha: senhaLogin,
+        }),
       });
+
       const resultado = await resposta.json();
-      if (!resposta.ok)
-        throw new Error(resultado.mensagem || "Erro ao fazer login.");
-      console.log("Login realizado com sucesso!");
+
+      if (!resposta.ok) {
+        throw new Error(resultado.mensagem || "Usuário ou senha incorretos.");
+      }
+
+      setSucesso("Login realizado com sucesso!");
+
+      console.log("Login realizado:", resultado);
     } catch (error) {
       setErro(error.message || "Não foi possível realizar o login.");
     } finally {
@@ -55,21 +105,41 @@ export default function AuthContainer() {
     }
   };
 
+  // CADASTRO
   const handleCadastro = async (e) => {
     e.preventDefault();
+
     setErro("");
+    setSucesso("");
 
     if (!nomeCadastro.trim()) {
-      setErro("Digite seu nome.");
+      setErro("Digite seu nome completo.");
       return;
     }
 
-    if (!emailCadastro.trim() || !emailCadastro.includes("@")) {
+    if (!usuarioCadastro.trim()) {
+      setErro("Digite seu nome de usuário.");
+      return;
+    }
+
+    if (!validarUsuario(usuarioCadastro)) {
+      setErro(
+        "O usuário deve ter de 3 a 20 caracteres, usando letras, números ou _.",
+      );
+      return;
+    }
+
+    if (!emailCadastro.trim() || !validarEmail(emailCadastro)) {
       setErro("Digite um e-mail válido.");
       return;
     }
 
-    if (!/^[A-Za-z0-9]{6,8}$/.test(senhaCadastro)) {
+    if (!senhaCadastro.trim()) {
+      setErro("Digite sua senha.");
+      return;
+    }
+
+    if (!validarSenha(senhaCadastro)) {
       setErro(
         "A senha deve ter de 6 a 8 caracteres, contendo somente letras e números.",
       );
@@ -78,19 +148,29 @@ export default function AuthContainer() {
 
     try {
       setCarregando(true);
-      const resposta = await fetch("INSIRA_A_URL_DA_API_CADASTRO", {
+
+      const resposta = await fetch("SUA_URL_DA_API_CADASTRO", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           nome: nomeCadastro,
+          usuario: usuarioCadastro,
           email: emailCadastro,
           senha: senhaCadastro,
         }),
       });
+
       const resultado = await resposta.json();
-      if (!resposta.ok)
-        throw new Error(resultado.mensagem || "Erro ao cadastrar.");
-      console.log("Cadastro realizado com sucesso!");
+
+      if (!resposta.ok) {
+        throw new Error(resultado.mensagem || "Erro ao realizar cadastro.");
+      }
+
+      setSucesso("Cadastro realizado com sucesso!");
+
+      console.log("Cadastro realizado:", resultado);
     } catch (error) {
       setErro(error.message || "Não foi possível realizar o cadastro.");
     } finally {
@@ -99,205 +179,286 @@ export default function AuthContainer() {
   };
 
   return (
-    <main className="min-h-screen bg-[#bd528c] flex items-center justify-center p-5">
-      {/* Card principal com posição relativa para conter o painel deslizante */}
-      <div className="w-full max-w-[900px] min-h-[550px] bg-[#fff] rounded-[30px] overflow-hidden relative flex shadow-[0_20px_45px_rgba(141,24,93,0.35)]">
-        {/* --- CAMADA DE FUNDO: Formulário de Login (Esquerda) e Cadastro (Direita) fixos nas pontas --- */}
+    <main className="min-h-screen bg-[#edf5ff] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-[1380px] min-h-[780px] bg-white rounded-[28px] shadow-[0_15px_50px_rgba(30,100,180,0.15)] flex overflow-hidden">
+        {/* LADO ESQUERDO - EINSTEIN */}
+        <section className="relative w-[42%] bg-gradient-to-br from-[#0865c9] to-[#03418f] flex flex-col items-center justify-center overflow-hidden">
+          {/* Decoração */}
+          <div className="absolute w-[350px] h-[350px] bg-blue-400/20 rounded-full -top-32 -right-20" />
 
-        {/* Lado Esquerdo (Fundo Branco - Formulário de Login) */}
-        <section className="w-1/2 flex items-center justify-center p-10 bg-[#fff] z-0">
-          <form
-            onSubmit={handleLogin}
-            className="w-full max-w-[350px] flex flex-col items-center"
-          >
-            <img
-              src={miniEinstein} // <-- Usando a variável importada sem aspas
-              alt="Mini Einstein"
-              className="w-20 h-auto mb-4 object-contain"
-            />
+          <div className="absolute w-[450px] h-[450px] bg-blue-500/20 rounded-full -bottom-52 -left-20" />
 
-            <h1 className="text-[34px] font-bold text-[#8d185d] mb-3">
-              Entrar
-            </h1>
-            <p className="text-[13px] text-[#8d185d] mb-6">
-              Entre com seu e-mail e senha
-            </p>
+          {/* Imagem */}
+          <img
+            src={miniEinstein}
+            alt="Mini Einstein"
+            className="relative z-10 w-[95%] max-w-[470px] h-[620px] object-contain"
+          />
 
-            <input
-              type="email"
-              placeholder="E-mail"
-              value={emailLogin}
-              onChange={(e) => {
-                setEmailLogin(e.target.value);
-                setErro("");
-              }}
-              disabled={carregando}
-              autoComplete="email"
-              className="w-full h-[46px] bg-[#f7f0f4] rounded-[7px] px-[15px] mb-3 text-[14px] text-[#8d185d] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
-            />
-
-            <input
-              type="password"
-              placeholder="Senha"
-              value={senhaLogin}
-              onChange={(e) => {
-                setSenhaLogin(e.target.value);
-                setErro("");
-              }}
-              disabled={carregando}
-              autoComplete="current-password"
-              className="w-full h-[46px] bg-[#f7f0f4] rounded-[7px] px-[15px] mb-3 text-[14px] text-[#8d185d] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
-            />
-
-            {erro && isLogin && (
-              <p
-                role="alert"
-                className="w-full text-center text-[13px] text-red-700 mb-2"
-              >
-                {erro}
-              </p>
-            )}
+          {/* BOTÕES DE NAVEGAÇÃO */}
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-[25%] z-40 flex flex-col items-center">
+            <button
+              type="button"
+              onClick={() => trocarModo(false)}
+              className={`px-9 py-5 rounded-full font-bold text-lg transition-all duration-300 ${
+                !isLogin
+                  ? "bg-white text-[#0755a9] shadow-lg"
+                  : "text-white hover:bg-white/10"
+              }`}
+            >
+              SIGN UP
+            </button>
 
             <button
-              type="submit"
-              disabled={carregando}
-              className="w-[125px] h-[42px] mt-4 rounded-[7px] bg-[#a82b70] text-[#fff] text-[13px] font-bold uppercase cursor-pointer transition duration-200 hover:bg-[#8d185d] hover:scale-105 disabled:opacity-60 disabled:cursor-not-allowed"
+              type="button"
+              onClick={() => trocarModo(true)}
+              className={`px-9 py-5 rounded-full font-bold text-lg transition-all duration-300 ${
+                isLogin
+                  ? "bg-white text-[#0755a9] shadow-lg"
+                  : "text-white hover:bg-white/10"
+              }`}
             >
-              {carregando ? "Entrando..." : "Entrar"}
+              LOGIN
             </button>
-          </form>
-        </section>
-
-        {/* Lado Direito (Fundo Branco - Formulário de Cadastro) */}
-        <section className="w-1/2 flex items-center justify-center p-10 bg-[#fff] z-0">
-          <form
-            onSubmit={handleCadastro}
-            className="w-full max-w-[350px] flex flex-col items-center"
-          >
-            <h1 className="text-[34px] font-bold text-[#8d185d] mb-3">
-              Criar Conta
-            </h1>
-            <p className="text-[13px] text-[#8d185d] mb-4">
-              Preencha os dados abaixo
-            </p>
-            <input
-              type="text"
-              placeholder="Nome completo"
-              value={nomeCadastro}
-              onChange={(e) => {
-                setNomeCadastro(e.target.value);
-                setErro("");
-              }}
-              disabled={carregando}
-              className="w-full h-[42px] bg-[#f7f0f4] text-[#8d185d] rounded-[7px] px-[15px] mb-3 text-[14px] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
-            />
-            <input
-              type="text"
-              placeholder="Nome de usuario"
-              value={userName}
-              onChange={(e) => {
-                setUserName(e.target.value);
-                setErro("");
-              }}
-              disabled={carregando}
-              autoComplete="username"
-              minLength={3}
-              maxLength={20}
-              pattern="[A-Za-z0-9_]+"
-              title="Use de 3 a 20 caracteres: letras, números ou _"
-              className="w-full h-[42px] bg-[#f7f0f4] text-[#8d185d] rounded-[7px] px-[15px] mb-3 text-[14px] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
-            />
-            <input
-              type="email"
-              placeholder="E-mail"
-              value={emailCadastro}
-              onChange={(e) => {
-                setEmailCadastro(e.target.value);
-                setErro("");
-              }}
-              disabled={carregando}
-              className="w-full h-[42px] bg-[#f7f0f4] text-[#8d185d] rounded-[7px] px-[15px] mb-3 text-[14px] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
-            />
-            <input
-              type="password"
-              placeholder="Senha"
-              value={senhaCadastro}
-              onChange={(e) => {
-                setSenhaCadastro(e.target.value);
-                setErro("");
-              }}
-              disabled={carregando}
-              className="w-full h-[42px] bg-[#f7f0f4] text-[#8d185d] rounded-[7px] px-[15px] mb-3 text-[14px] outline-none focus:ring-2 focus:ring-[#bd528c] disabled:opacity-60"
-            />
-            {erro && !isLogin && (
-              <p
-                role="alert"
-                className="w-full text-center text-[13px] text-red-700 mb-2"
-              >
-                {erro}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={carregando}
-              className="w-[130px] h-[42px] mt-2 rounded-[7px] bg-[#a82b70] text-[#fff] text-[13px] font-bold uppercase cursor-pointer transition duration-200 hover:bg-[#8d185d] hover:scale-105 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {carregando ? "Cadastrando..." : "Cadastrar"}
-            </button>
-          </form>
-        </section>
-
-        {/* --- PAINEL DESLIZANTE (Objeto móvel independente) --- */}
-        <div
-          className={`absolute top-0 bottom-0 w-1/2 bg-[#8d185d] text-[#fff] flex items-center justify-center p-10 z-10 transition-all duration-700 ease-in-out ${
-            isLogin
-              ? "translate-x-full rounded-l-[160px] rounded-r-none"
-              : "translate-x-0 rounded-l-none rounded-r-[160px]"
-          }`}
-        >
-          {/* Conteúdo interno do painel (alterna dependendo de onde ele está) */}
-          <div className="max-w-[360px] text-center relative w-full h-full flex flex-col items-center justify-center">
-            {/* Texto quando o painel está na Direita (Tela de Login visível) */}
-            <div
-              className={`absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-500 ${isLogin ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-            >
-              <h1 className="text-[34px] font-bold text-[#fff] mb-5">
-                Crie sua conta!
-              </h1>
-              <p className="text-[14px] leading-relaxed text-[#fff] mb-7">
-                Cadastre-se para acessar o QuizMaster, responder aos quizzes e
-                acompanhar seu desempenho.
-              </p>
-              <button
-                type="button"
-                onClick={() => trocarModo(false)}
-                className="w-[130px] h-[42px] border-2 border-[#fff] rounded-[7px] bg-transparent text-[#fff] text-[12px] font-bold uppercase cursor-pointer transition duration-200 hover:bg-[#fff] hover:text-[#8d185d]"
-              >
-                Cadastrar-se
-              </button>
-            </div>
-
-            {/* Texto quando o painel desliza para a Esquerda (Tela de Cadastro visível) */}
-            <div
-              className={`absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-500 ${!isLogin ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-            >
-              <h1 className="text-[34px] font-bold text-[#fff] mb-5">
-                Já tem uma conta?
-              </h1>
-              <p className="text-[14px] leading-relaxed text-[#fff] mb-7">
-                Faça login para acessar o QuizMaster e continuar acompanhando
-                seu desempenho.
-              </p>
-              <button
-                type="button"
-                onClick={() => trocarModo(true)}
-                className="w-[130px] h-[42px] border-2 border-[#fff] rounded-[7px] bg-transparent text-[#fff] text-[12px] font-bold uppercase cursor-pointer transition duration-200 hover:bg-[#fff] hover:text-[#8d185d]"
-              >
-                Entrar
-              </button>
-            </div>
           </div>
-        </div>
+        </section>
+
+        {/* LADO DIREITO - FORMULÁRIOS */}
+        <section className="w-[58%] flex items-center justify-center px-10 lg:px-20 py-12">
+          <div className="w-full max-w-[550px]">
+            {/* ÍCONE */}
+            <div className="flex justify-center mb-5">
+              <div className="w-[100px] h-[100px] rounded-full bg-gradient-to-br from-[#2387ed] to-[#034ca8] flex items-center justify-center shadow-lg shadow-blue-200">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-12 h-12 text-white"
+                  fill="currentColor"
+                >
+                  <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-7 2-7 4.5V21h14v-2.5c0-2.5-3-4.5-7-4.5Z" />
+
+                  <path
+                    d="M19 5v6m-3-3h6"
+                    stroke="white"
+                    strokeWidth="1.8"
+                    fill="none"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* TÍTULO */}
+            <h1 className="text-center text-4xl font-extrabold text-[#064c9e] mb-3">
+              {isLogin ? "LOGIN" : "SIGN UP"}
+            </h1>
+
+            <p className="text-center text-[#6482a4] mb-9">
+              {isLogin
+                ? "Entre com seu usuário e senha"
+                : "Crie sua conta no QuizMaster"}
+            </p>
+
+            {/* FORMULÁRIO DE LOGIN */}
+            {isLogin ? (
+              <form onSubmit={handleLogin} className="space-y-7" noValidate>
+                {/* USUÁRIO */}
+                <div>
+                  <label className="block text-[#084b91] font-semibold mb-3 text-lg">
+                    Usuário
+                  </label>
+
+                  <input
+                    type="text"
+                    placeholder="Seu nome de usuário"
+                    value={usuarioLogin}
+                    onChange={(e) => {
+                      setUsuarioLogin(e.target.value);
+                      setErro("");
+                      setSucesso("");
+                    }}
+                    disabled={carregando}
+                    autoComplete="username"
+                    className="w-full h-[60px] px-5 rounded-xl border border-[#c8ddf2] bg-[#f3f8fd] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition text-gray-700 disabled:opacity-60"
+                  />
+                </div>
+
+                {/* SENHA */}
+                <div className="relative">
+                  <label className="block text-[#084b91] font-semibold mb-3 text-lg">
+                    Senha
+                  </label>
+
+                  <input
+                    type={mostrarSenhaLogin ? "text" : "password"}
+                    placeholder="Sua senha"
+                    value={senhaLogin}
+                    onChange={(e) => {
+                      setSenhaLogin(e.target.value);
+                      setErro("");
+                      setSucesso("");
+                    }}
+                    disabled={carregando}
+                    autoComplete="current-password"
+                    className="w-full h-[60px] px-5 pr-14 rounded-xl border border-[#c8ddf2] bg-[#f3f8fd] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition text-gray-700 disabled:opacity-60"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setMostrarSenhaLogin(!mostrarSenhaLogin)}
+                    className="absolute right-5 top-[82px] -translate-y-1/2 text-[#6482a4] hover:text-blue-600 transition"
+                    aria-label={
+                      mostrarSenhaLogin ? "Ocultar senha" : "Mostrar senha"
+                    }
+                  >
+                    {mostrarSenhaLogin ? (
+                      <EyeOff size={22} />
+                    ) : (
+                      <Eye size={22} />
+                    )}
+                  </button>
+                </div>
+
+                {/* ERRO */}
+                {erro && (
+                  <p role="alert" className="text-red-600 text-sm text-center">
+                    {erro}
+                  </p>
+                )}
+
+                {/* SUCESSO */}
+                {sucesso && (
+                  <p className="text-green-600 text-sm text-center">
+                    {sucesso}
+                  </p>
+                )}
+
+                {/* BOTÃO */}
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="submit"
+                    disabled={carregando}
+                    className="w-[215px] h-[58px] rounded-full bg-gradient-to-r from-[#1679df] to-[#0755bd] text-white font-bold text-lg shadow-lg shadow-blue-200 hover:scale-105 hover:shadow-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {carregando ? "ENTRANDO..." : "LOGIN"}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              /* FORMULÁRIO DE CADASTRO */
+              <form onSubmit={handleCadastro} className="space-y-5" noValidate>
+                {/* NOME COMPLETO */}
+                <div>
+                  <label className="block text-[#084b91] font-semibold mb-2">
+                    Nome completo
+                  </label>
+
+                  <input
+                    type="text"
+                    placeholder="Digite seu nome completo"
+                    value={nomeCadastro}
+                    onChange={(e) => {
+                      setNomeCadastro(e.target.value);
+                      setErro("");
+                      setSucesso("");
+                    }}
+                    disabled={carregando}
+                    autoComplete="name"
+                    className="w-full h-[55px] px-5 rounded-xl border border-[#c8ddf2] bg-[#f3f8fd] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition text-gray-700 disabled:opacity-60"
+                  />
+                </div>
+
+                {/* NOME DE USUÁRIO */}
+                <div>
+                  <label className="block text-[#084b91] font-semibold mb-2">
+                    Nome de usuário
+                  </label>
+
+                  <input
+                    type="text"
+                    placeholder="Escolha um nome de usuário"
+                    value={usuarioCadastro}
+                    onChange={(e) => {
+                      setUsuarioCadastro(e.target.value);
+                      setErro("");
+                      setSucesso("");
+                    }}
+                    disabled={carregando}
+                    autoComplete="username"
+                    minLength={3}
+                    maxLength={20}
+                    className="w-full h-[55px] px-5 rounded-xl border border-[#c8ddf2] bg-[#f3f8fd] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition text-gray-700 disabled:opacity-60"
+                  />
+                </div>
+
+                {/* EMAIL */}
+                <div>
+                  <label className="block text-[#084b91] font-semibold mb-2">
+                    E-mail
+                  </label>
+
+                  <input
+                    type="email"
+                    placeholder="name@example.com"
+                    value={emailCadastro}
+                    onChange={(e) => {
+                      setEmailCadastro(e.target.value);
+                      setErro("");
+                      setSucesso("");
+                    }}
+                    disabled={carregando}
+                    autoComplete="email"
+                    className="w-full h-[55px] px-5 rounded-xl border border-[#c8ddf2] bg-[#f3f8fd] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition text-gray-700 disabled:opacity-60"
+                  />
+                </div>
+
+                {/* SENHA */}
+                <div>
+                  <label className="block text-[#084b91] font-semibold mb-2">
+                    Senha
+                  </label>
+
+                  <input
+                    type="password"
+                    placeholder="Crie uma senha"
+                    value={senhaCadastro}
+                    onChange={(e) => {
+                      setSenhaCadastro(e.target.value);
+                      setErro("");
+                      setSucesso("");
+                    }}
+                    disabled={carregando}
+                    autoComplete="new-password"
+                    className="w-full h-[55px] px-5 rounded-xl border border-[#c8ddf2] bg-[#f3f8fd] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition text-gray-700 disabled:opacity-60"
+                  />
+                </div>
+
+                {/* ERRO */}
+                {erro && (
+                  <p role="alert" className="text-red-600 text-sm text-center">
+                    {erro}
+                  </p>
+                )}
+
+                {/* SUCESSO */}
+                {sucesso && (
+                  <p className="text-green-600 text-sm text-center">
+                    {sucesso}
+                  </p>
+                )}
+
+                {/* BOTÃO */}
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="submit"
+                    disabled={carregando}
+                    className="w-[215px] h-[58px] rounded-full bg-gradient-to-r from-[#1679df] to-[#0755bd] text-white font-bold text-lg shadow-lg shadow-blue-200 hover:scale-105 hover:shadow-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {carregando ? "CADASTRANDO..." : "SIGN UP"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </section>
       </div>
     </main>
   );
