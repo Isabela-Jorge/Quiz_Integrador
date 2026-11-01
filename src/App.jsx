@@ -1,9 +1,9 @@
-import Login from "./Pages/Login";
+import Perfil from "./Pages/Perfil";
 
 function App() {
   return (
     <div>
-      <Login />
+      <Perfil />
     </div>
   );
 }
