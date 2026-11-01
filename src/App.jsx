@@ -1,10 +1,21 @@
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+
 import Perfil from "./Pages/Perfil";
 
 function App() {
   return (
-    <div>
-      <Perfil />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/perfil" replace />} />
+
+        <Route path="/perfil" element={<Perfil />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
