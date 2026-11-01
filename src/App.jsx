@@ -12,7 +12,6 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Navigate to="/perfil" replace />} />
-
         <Route path="/perfil" element={<Perfil />} />
       </Routes>
     </BrowserRouter>
