@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import Sidebar from "../compenets/Sidebar";
+import Sidebar from "../componets/Sidebar";
 
 // Carrega automaticamente as imagens da pasta avatares
 const imagensAvatares = Object.values(

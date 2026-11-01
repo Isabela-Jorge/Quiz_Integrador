@@ -1,10 +1,4 @@
-import {
-  House,
-  BookOpen,
-  Trophy,
-  UserRound,
-  LogOut,
-} from "lucide-react";
+import { House, BookOpen, Trophy, UserRound, LogOut } from "lucide-react";
 
 import { NavLink, useNavigate } from "react-router-dom";
 
@@ -20,7 +14,6 @@ export default function Sidebar() {
 
   return (
     <aside className="flex flex-col w-64 min-h-screen shrink-0 bg-[#172554] text-white px-5 py-6">
-
       {/* LOGO */}
       <div className="mb-12 px-3">
         <h1 className="text-2xl font-bold tracking-wide">
@@ -30,7 +23,6 @@ export default function Sidebar() {
 
       {/* MENU */}
       <nav className="flex flex-col gap-3 flex-1">
-
         {menuItems.map((item) => {
           const Icone = item.icone;
 
@@ -49,29 +41,23 @@ export default function Sidebar() {
               }
             >
               <Icone size={21} />
-              <span className="font-medium text-sm">
-                {item.nome}
-              </span>
+              <span className="font-medium text-sm">{item.nome}</span>
             </NavLink>
           );
         })}
-
       </nav>
 
       {/* RODAPÉ */}
       <div className="border-t border-blue-900 pt-5">
-
         <button
           type="button"
-          onClick={() => navigate("/perfil")}
+          onClick={() => navigate("/")}
           className="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-red-300 hover:bg-red-500/10 hover:text-red-200 transition-all"
         >
           <LogOut size={21} />
           <span className="text-sm font-medium">Sair</span>
         </button>
-
       </div>
-
     </aside>
   );
 }

@@ -180,7 +180,7 @@ export default function AuthContainer() {
 
   return (
     <main className="min-h-screen bg-[#edf5ff] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-[1380px] min-h-[780px] bg-white rounded-[28px] shadow-[0_15px_50px_rgba(30,100,180,0.15)] flex overflow-hidden">
+      <div className="relative w-full max-w-[1380px] min-h-[780px] bg-white rounded-[28px] shadow-[0_15px_50px_rgba(30,100,180,0.15)] flex overflow-hidden">
         {/* LADO ESQUERDO - EINSTEIN */}
         <section className="relative w-[42%] bg-gradient-to-br from-[#0865c9] to-[#03418f] flex flex-col items-center justify-center overflow-hidden">
           {/* Decoração */}
@@ -222,6 +222,12 @@ export default function AuthContainer() {
             </button>
           </div>
         </section>
+
+        {/* LOGO DIVIDIDO ENTRE AS DUAS ÁREAS */}
+        <h1 className="absolute top-8 left-[34.5%] z-50 text-5xl font-extrabold tracking-tight whitespace-nowrap">
+          <span className="text-white">Quiz</span>
+          <span className="text-blue-500">Master</span>
+        </h1>
 
         {/* LADO DIREITO - FORMULÁRIOS */}
         <section className="w-[58%] flex items-center justify-center px-10 lg:px-20 py-12">
