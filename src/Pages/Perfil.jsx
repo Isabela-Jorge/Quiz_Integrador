@@ -68,9 +68,6 @@ function Perfil() {
   return (
     <div className="flex min-h-screen bg-[#edf5ff]">
 
-      {/* SIDEBAR */}
-      <Sidebar />
-
       {/* CONTEÚDO DO PERFIL */}
       <main className="flex-1 min-w-0 min-h-screen p-4 sm:p-6">
 

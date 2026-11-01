@@ -1,5 +1,5 @@
-import { House, BookOpen, Trophy, UserRound, LogOut } from "lucide-react";
 
+import { House, Trophy, UserRound, LogOut } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 
 export default function Sidebar() {
@@ -7,13 +7,13 @@ export default function Sidebar() {
 
   const menuItems = [
     { nome: "Home", icone: House, rota: "/Home" },
-    { nome: "Disciplinas", icone: BookOpen, rota: "/Disciplinas" },
     { nome: "Ranking", icone: Trophy, rota: "/Ranking" },
     { nome: "Meu perfil", icone: UserRound, rota: "/Perfil" },
   ];
 
   return (
     <aside className="flex flex-col w-64 min-h-screen shrink-0 bg-[#172554] text-white px-5 py-6">
+
       {/* LOGO */}
       <div className="mb-12 px-3">
         <h1 className="text-2xl font-bold tracking-wide">
@@ -58,6 +58,8 @@ export default function Sidebar() {
           <span className="text-sm font-medium">Sair</span>
         </button>
       </div>
+
     </aside>
   );
 }
+
