@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -12,6 +13,7 @@ import Home from "./Pages/Home";
 import Ranking from "./Pages/Ranking";
 import Disciplinas from "./Pages/Disciplinas";
 import Perfil from "./Pages/Perfil";
+import Quiz from "./Pages/Quiz";
 
 // Componentes
 import Sidebar from "./componets/Sidebar";
@@ -20,13 +22,15 @@ import Sidebar from "./componets/Sidebar";
 function LayoutPrincipal() {
   return (
     <div className="flex min-h-screen">
-      {/* Sidebar fixa na estrutura */}
+
+      {/* Sidebar única */}
       <Sidebar />
 
       {/* Conteúdo das páginas */}
       <main className="flex-1 min-w-0">
         <Outlet />
       </main>
+
     </div>
   );
 }
@@ -35,19 +39,32 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+
         {/* Login */}
         <Route path="/" element={<Login />} />
 
         {/* Páginas internas */}
         <Route element={<LayoutPrincipal />}>
+
           <Route path="/home" element={<Home />} />
+
           <Route path="/ranking" element={<Ranking />} />
+
           <Route path="/disciplinas" element={<Disciplinas />} />
+
           <Route path="/perfil" element={<Perfil />} />
+
+          {/* Página do Quiz */}
+          <Route path="/quiz/:quizId" element={<Quiz />} />
+
         </Route>
 
         {/* Rota inexistente */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+
       </Routes>
     </BrowserRouter>
   );
