@@ -118,7 +118,10 @@ const login = async (req, res) => {
             !senha
         ) {
             return res.status(400).json({
-                mensagem: "Usuário e senha são obrigatórios."
+                erro: {
+                    codigo: "DADOS_OBRIGATORIOS",
+                    mensagem: "Usuário e senha são obrigatórios."
+                }
             });
         }
 
@@ -129,7 +132,10 @@ const login = async (req, res) => {
         // Evita revelar se o usuário existe
         if (!usuarioEncontrado) {
             return res.status(401).json({
-                mensagem: "Usuário ou senha inválidos."
+                erro: {
+                    codigo: "CREDENCIAIS_INVALIDAS",
+                    mensagem: "Usuário ou senha inválidos."
+                }
             });
         }
 
@@ -141,7 +147,10 @@ const login = async (req, res) => {
 
         if (!senhaValida) {
             return res.status(401).json({
-                mensagem: "Usuário ou senha inválidos."
+                erro: {
+                    codigo: "CREDENCIAIS_INVALIDAS",
+                    mensagem: "Usuário ou senha inválidos."
+                }
             });
         }
 
@@ -179,7 +188,10 @@ const login = async (req, res) => {
         console.error("Erro no login:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao realizar login."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao realizar login."
+            }
         });
     }
 };
