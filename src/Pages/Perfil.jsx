@@ -43,7 +43,7 @@ export default function Perfil() {
     const nomeFormatado = nome.trim();
 
     if (!nomeFormatado) {
-      alert("Digite seu nome de usuário.");
+      alert("Digite seu nome.");
       return;
     }
 
@@ -123,14 +123,14 @@ export default function Perfil() {
               {/* NOME DE USUÁRIO */}
               <div className="mb-8">
                 <label className="block text-[#084b91] font-semibold mb-3 text-lg">
-                  Nome de usuário
+                  Nome
                 </label>
 
                 <input
                   type="text"
                   value={nome}
                   onChange={(e) => setNome(e.target.value)}
-                  placeholder="Digite seu nome de usuário"
+                  placeholder="Digite seu nome"
                   maxLength={50}
                   className="w-full h-[60px] px-5 rounded-xl border border-[#c8ddf2] bg-[#f3f8fd] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition text-gray-700"
                 />
