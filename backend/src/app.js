@@ -6,6 +6,8 @@ const disciplinaRoutes = require("./routes/disciplina.routes");
 const quizRoutes = require("./routes/quiz.routes");
 const questaoRoutes = require("./routes/questao.routes");
 const authRoutes = require("./routes/auth.routes");
+const quizTentativaRoutes = require("./routes/quiz-tentativa.routes");
+const rankingRoutes = require("./routes/ranking.routes");
 
 const app = express();
 
@@ -19,5 +21,7 @@ app.use("/api/disciplinas", disciplinaRoutes);
 app.use("/api/quizzes", quizRoutes);
 app.use("/api/questoes", questaoRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/quiz", quizTentativaRoutes);
+app.use("/api/ranking", rankingRoutes);
 
 module.exports = app;
