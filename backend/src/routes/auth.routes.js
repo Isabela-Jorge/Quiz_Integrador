@@ -2,7 +2,8 @@ const express = require("express");
 
 const router = express.Router();
 
-const { 
+const {
+    cadastrar,
     login,
     me
 } = require("../controllers/auth.controller");
@@ -10,6 +11,9 @@ const {
 const {
     autenticar
 } = require("../middlewares/auth.middleware");
+
+// Rota pública para cadastro de alunos.
+router.post("/cadastro", cadastrar);
 
 // Rota responsável pela autenticação dos usuários
 // Rota pública

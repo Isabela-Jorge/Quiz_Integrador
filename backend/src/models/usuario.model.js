@@ -48,8 +48,20 @@ const atualizarPerfil = async (id, nome, avatar) => {
     return resultado.affectedRows;
 };
 
+// Cadastra um aluno com a senha já transformada em hash.
+const criar = async (nome, usuario, email, senhaHash) => {
+    const [resultado] = await pool.execute(
+        `INSERT INTO usuario (nome, usuario, email, senha, tipo)
+         VALUES (?, ?, ?, ?, 'ALUNO')`,
+        [nome, usuario, email, senhaHash]
+    );
+
+    return resultado.insertId;
+};
+
 module.exports = {
     buscarPorUsuario,
     buscarPorId,
-    atualizarPerfil
+    atualizarPerfil,
+    criar
 };
