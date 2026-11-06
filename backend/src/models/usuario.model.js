@@ -18,7 +18,7 @@ const buscarPorUsuario = async (usuario) => {
     return rows[0] || null;
 };
 
-// Busca um usuário pelo ID
+// Busca os dados do usuário autenticado, incluindo o avatar.
 const buscarPorId = async (id) => {
     const [rows] = await pool.execute(
         `SELECT
@@ -26,7 +26,8 @@ const buscarPorId = async (id) => {
             nome,
             usuario,
             email,
-            tipo
+            tipo,
+            avatar
          FROM usuario
          WHERE id = ?`,
         [id]
@@ -35,7 +36,32 @@ const buscarPorId = async (id) => {
     return rows[0] || null;
 };
 
+// Atualiza o nome e o avatar do usuário identificado pelo token.
+const atualizarPerfil = async (id, nome, avatar) => {
+    const [resultado] = await pool.execute(
+        `UPDATE usuario
+         SET nome = ?, avatar = ?
+         WHERE id = ?`,
+        [nome, avatar, id]
+    );
+
+    return resultado.affectedRows;
+};
+
+// Cadastra um aluno com a senha já transformada em hash.
+const criar = async (nome, usuario, email, senhaHash) => {
+    const [resultado] = await pool.execute(
+        `INSERT INTO usuario (nome, usuario, email, senha, tipo)
+         VALUES (?, ?, ?, ?, 'ALUNO')`,
+        [nome, usuario, email, senhaHash]
+    );
+
+    return resultado.insertId;
+};
+
 module.exports = {
     buscarPorUsuario,
-    buscarPorId
+    buscarPorId,
+    atualizarPerfil,
+    criar
 };
