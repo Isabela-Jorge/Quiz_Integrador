@@ -5,61 +5,70 @@ const autenticar = async (req, res, next) => {
     try {
         const authorization = req.headers.authorization;
 
-        // Verifica se o cabeçalho Authorization existe
+        // Confere se o cabeçalho usa o formato Bearer.
         if (
             typeof authorization !== "string" ||
             !authorization.startsWith("Bearer ")
         ) {
             return res.status(401).json({
-                mensagem: "Token não fornecido."
+                erro: {
+                    codigo: "TOKEN_NAO_FORNECIDO",
+                    mensagem: "Token não fornecido."
+                }
             });
         }
 
-        // Extrai o token do cabeçalho
+        // Remove o prefixo Bearer e os espaços ao redor do token.
         const token = authorization.slice(7).trim();
 
         if (!token) {
             return res.status(401).json({
-                mensagem: "Token não fornecido."
+                erro: {
+                    codigo: "TOKEN_NAO_FORNECIDO",
+                    mensagem: "Token não fornecido."
+                }
             });
         }
 
-        // Verifica se a chave JWT está configurada
         if (!process.env.JWT_SECRET) {
             throw new Error("JWT_SECRET não configurado.");
         }
 
-        // Valida a assinatura e o prazo de expiração
+        // Valida a assinatura, a expiração e o algoritmo do token.
         const decoded = jwt.verify(
             token,
             process.env.JWT_SECRET,
             { algorithms: ["HS256"] }
         );
 
-        // Valida o identificador presente no token
+        // Confere se o token contém um ID de usuário válido.
         if (
             !Number.isSafeInteger(decoded.id) ||
             decoded.id <= 0
         ) {
             return res.status(401).json({
-                mensagem: "Token inválido."
+                erro: {
+                    codigo: "TOKEN_INVALIDO",
+                    mensagem: "Token inválido."
+                }
             });
         }
 
-        // Confirma que o usuário ainda existe no banco
         const usuario = await UsuarioModel.buscarPorId(decoded.id);
 
         if (!usuario) {
             return res.status(401).json({
-                mensagem: "Usuário não encontrado."
+                erro: {
+                    codigo: "USUARIO_NAO_ENCONTRADO",
+                    mensagem: "Usuário não encontrado."
+                }
             });
         }
 
-        // Disponibiliza o usuário para a próxima função
+        // Disponibiliza o usuário autenticado para o controller.
         req.usuario = usuario;
 
         next();
-
     } catch (erro) {
         if (
             erro.name === "JsonWebTokenError" ||
@@ -67,14 +76,20 @@ const autenticar = async (req, res, next) => {
             erro.name === "NotBeforeError"
         ) {
             return res.status(401).json({
-                mensagem: "Token inválido ou expirado."
+                erro: {
+                    codigo: "TOKEN_INVALIDO_OU_EXPIRADO",
+                    mensagem: "Token inválido ou expirado."
+                }
             });
         }
 
         console.error("Erro na autenticação:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno na autenticação."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno na autenticação."
+            }
         });
     }
 };
