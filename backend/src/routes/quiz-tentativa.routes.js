@@ -1,7 +1,7 @@
 const express = require("express");
-const { 
-    iniciarQuiz, 
-    responderQuiz, 
+const {
+    iniciarQuiz,
+    responderQuiz,
     buscarResultadoQuiz,
     refazerQuiz
 } = require("../controllers/quiz.controller");

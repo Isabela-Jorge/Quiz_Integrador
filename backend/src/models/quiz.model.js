@@ -470,4 +470,3 @@ module.exports = {
     buscarResultadoQuiz,
     refazerQuiz
 };
-
