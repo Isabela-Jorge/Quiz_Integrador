@@ -9,6 +9,7 @@ const authRoutes = require("./routes/auth.routes");
 const quizTentativaRoutes = require("./routes/quiz-tentativa.routes");
 const rankingRoutes = require("./routes/ranking.routes");
 const usuarioRoutes = require("./routes/usuario.routes");
+const homeRoutes = require("./routes/home.routes");
 
 const app = express();
 
@@ -25,5 +26,6 @@ app.use("/api/auth", authRoutes);
 app.use("/api/quiz", quizTentativaRoutes);
 app.use("/api/ranking", rankingRoutes);
 app.use("/api/usuario", usuarioRoutes);
+app.use("/api/home", homeRoutes);
 
 module.exports = app;
