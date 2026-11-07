@@ -10,7 +10,10 @@ const listarDisciplinas = async (req, res) => {
         console.error("Erro ao listar disciplinas:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar disciplinas."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar disciplinas."
+            }
         });
     }
 };
@@ -21,7 +24,10 @@ const buscarDisciplinaPorId = async (req, res) => {
 
         if (!Number.isSafeInteger(id) || id <= 0) {
             return res.status(400).json({
-                mensagem: "ID da disciplina inválido."
+                erro: {
+                    codigo: "ID_DISCIPLINA_INVALIDO",
+                    mensagem: "ID da disciplina inválido."
+                }
             });
         }
 
@@ -29,7 +35,10 @@ const buscarDisciplinaPorId = async (req, res) => {
 
         if (!disciplina) {
             return res.status(404).json({
-                mensagem: "Disciplina não encontrada."
+                erro: {
+                    codigo: "DISCIPLINA_NAO_ENCONTRADA",
+                    mensagem: "Disciplina não encontrada."
+                }
             });
         }
 
@@ -39,7 +48,10 @@ const buscarDisciplinaPorId = async (req, res) => {
         console.error("Erro ao buscar disciplina:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar disciplina."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar disciplina."
+            }
         });
     }
 };
