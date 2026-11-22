@@ -191,6 +191,17 @@ const criarTentativaQuiz = async (usuarioId, materiaId, refazer) => {
             );
         }
 
+        // Inicia o prazo somente da primeira questão.
+        await conexao.execute(
+            `UPDATE tentativa_questao
+             SET iniciada_em = NOW(3)
+             WHERE tentativa_id = ?
+               AND quiz_id = ?
+               AND ordem = 1
+               AND iniciada_em IS NULL`,
+            [tentativaId, quizId]
+        );
+
         await conexao.commit();
 
         return {
@@ -270,6 +281,12 @@ const responderQuiz = async (usuarioId, quizId, questaoId, alternativaId) => {
                 q.dificuldade,
                 q.pontos,
                 tq.ordem,
+                tq.iniciada_em,
+                TIMESTAMPDIFF(
+                    MICROSECOND,
+                    tq.iniciada_em,
+                    NOW(3)
+                ) AS tempo_decorrido_micros,
                 ra.id AS resposta_id
             FROM tentativa_questao AS tq
             INNER JOIN questao AS q
@@ -322,19 +339,47 @@ const responderQuiz = async (usuarioId, quizId, questaoId, alternativaId) => {
             return { erro: "ALTERNATIVA_INVALIDA" };
         }
 
+        // Não aceita resposta sem um início de prazo registrado.
+        if (
+            atual.iniciada_em === null ||
+            atual.tempo_decorrido_micros === null
+        ) {
+            return { erro: "QUESTAO_SEM_INICIO_REGISTRADO" };
+        }
+
+        const tempoEsgotado =
+            Number(atual.tempo_decorrido_micros) >= 15000000;
+
+        // Após o prazo, registra ausência de resposta.
+        const alternativaRegistradaId =
+            tempoEsgotado ? null : alternativaId;
+
         const alternativaCorretaId = gabarito[0].id;
-        const correta = alternativaId === alternativaCorretaId;
+        const correta =
+            alternativaRegistradaId === alternativaCorretaId;
+
         const pontosGanhos = correta ? Number(atual.pontos) : 0;
 
         await conexao.execute(`
             INSERT INTO resposta_aluno
                 (quiz_id, tentativa_id, questao_id, alternativa_escolhida_id)
             VALUES (?, ?, ?, ?)
-        `, [quizId, tentativa.id, questaoId, alternativaId]);
+        `, [quizId, tentativa.id, questaoId, alternativaRegistradaId]);
 
         let proximaQuestao = null;
 
         if (proxima) {
+            // Inicia o prazo da próxima questão ao liberá-la.
+            await conexao.execute(
+                `UPDATE tentativa_questao
+                 SET iniciada_em = NOW(3)
+                 WHERE tentativa_id = ?
+                   AND quiz_id = ?
+                   AND questao_id = ?
+                   AND iniciada_em IS NULL`,
+                [tentativa.id, quizId, proxima.id]
+            );
+
             // Envia as opções da próxima questão sem revelar o gabarito.
             const [opcoes] = await conexao.execute(`
                 SELECT id, texto_alternativa AS texto

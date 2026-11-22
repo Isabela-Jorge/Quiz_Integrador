@@ -180,6 +180,7 @@ const responderQuiz = async (req, res) => {
             TENTATIVA_ENCERRADA: [409, "Esta tentativa já foi encerrada."],
             QUESTAO_FORA_DA_ORDEM: [409, "Responda à questão atual do quiz."],
             TENTATIVA_AMBIGUA: [409, "Há mais de uma tentativa em andamento para este quiz."],
+            QUESTAO_SEM_INICIO_REGISTRADO: [409, "O início desta questão não está registrado. A tentativa precisa ser verificada."],
             ALTERNATIVA_INVALIDA: [400, "A alternativa não pertence a esta questão."]
         };
 
