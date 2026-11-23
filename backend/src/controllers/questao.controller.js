@@ -7,7 +7,10 @@ const listarQuestoesPorQuiz = async (req, res) => {
 
         if (!Number.isSafeInteger(quizId) || quizId <= 0) {
             return res.status(400).json({
-                mensagem: "ID do quiz inválido."
+                erro: {
+                    codigo: "QUIZ_ID_INVALIDO",
+                    mensagem: "ID do quiz inválido."
+                }
             });
         }
 
@@ -15,7 +18,10 @@ const listarQuestoesPorQuiz = async (req, res) => {
 
         if (!quiz) {
             return res.status(404).json({
-                mensagem: "Quiz não encontrado."
+                erro: {
+                    codigo: "QUIZ_NAO_ENCONTRADO",
+                    mensagem: "Quiz não encontrado."
+                }
             });
         }
 
@@ -27,7 +33,10 @@ const listarQuestoesPorQuiz = async (req, res) => {
         console.error("Erro ao listar questões:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar questões."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar questões."
+            }
         });
     }
 };
@@ -39,7 +48,10 @@ const listarQuestoesComAlternativas = async (req, res) => {
         // Valida o identificador recebido pela URL
         if (!Number.isSafeInteger(quizId) || quizId <= 0) {
             return res.status(400).json({
-                mensagem: "ID do quiz inválido."
+                erro: {
+                    codigo: "QUIZ_ID_INVALIDO",
+                    mensagem: "ID do quiz inválido."
+                }
             });
         }
 
@@ -48,7 +60,10 @@ const listarQuestoesComAlternativas = async (req, res) => {
 
         if (!quiz) {
             return res.status(404).json({
-                mensagem: "Quiz não encontrado."
+                erro: {
+                    codigo: "QUIZ_NAO_ENCONTRADO",
+                    mensagem: "Quiz não encontrado."
+                }
             });
         }
 
@@ -65,7 +80,10 @@ const listarQuestoesComAlternativas = async (req, res) => {
         );
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar questões completas."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar questões completas."
+            }
         });
     }
 };
