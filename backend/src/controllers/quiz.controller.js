@@ -11,7 +11,10 @@ const listarQuizzes = async (req, res) => {
         console.error("Erro ao listar quizzes:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar quizzes."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar quizzes."
+            }
         });
     }
 };
@@ -22,7 +25,10 @@ const buscarQuizPorId = async (req, res) => {
 
         if (!Number.isSafeInteger(id) || id <= 0) {
             return res.status(400).json({
-                mensagem: "ID do quiz inválido."
+                erro: {
+                    codigo: "QUIZ_ID_INVALIDO",
+                    mensagem: "ID do quiz inválido."
+                }
             });
         }
 
@@ -30,7 +36,10 @@ const buscarQuizPorId = async (req, res) => {
 
         if (!quiz) {
             return res.status(404).json({
-                mensagem: "Quiz não encontrado."
+                erro: {
+                    codigo: "QUIZ_NAO_ENCONTRADO",
+                    mensagem: "Quiz não encontrado."
+                }
             });
         }
 
@@ -40,7 +49,10 @@ const buscarQuizPorId = async (req, res) => {
         console.error("Erro ao buscar quiz:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar quiz."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar quiz."
+            }
         });
     }
 };
@@ -51,7 +63,10 @@ const listarQuizzesPorDisciplina = async (req, res) => {
 
         if (!Number.isSafeInteger(disciplinaId) || disciplinaId <= 0) {
             return res.status(400).json({
-                mensagem: "ID da disciplina inválido."
+                erro: {
+                    codigo: "ID_DISCIPLINA_INVALIDO",
+                    mensagem: "ID da disciplina inválido."
+                }
             });
         }
 
@@ -59,7 +74,10 @@ const listarQuizzesPorDisciplina = async (req, res) => {
 
         if (!disciplina) {
             return res.status(404).json({
-                mensagem: "Disciplina não encontrada."
+                erro: {
+                    codigo: "DISCIPLINA_NAO_ENCONTRADA",
+                    mensagem: "Disciplina não encontrada."
+                }
             });
         }
 
@@ -71,7 +89,10 @@ const listarQuizzesPorDisciplina = async (req, res) => {
         console.error("Erro ao listar quizzes da disciplina:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar quizzes da disciplina."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar quizzes da disciplina."
+            }
         });
     }
 };
