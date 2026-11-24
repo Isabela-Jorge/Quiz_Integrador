@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import miniEinstein from "../assets/Einteins/miniEinstein-boasVindas.png";
+import { useNavigate } from "react-router-dom";
+import { API_URL } from "../services/api";
 
 export default function AuthContainer() {
+  const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
 
   //ocultação de senhas
@@ -78,13 +81,13 @@ export default function AuthContainer() {
     try {
       setCarregando(true);
 
-      const resposta = await fetch("SUA_URL_DA_API_LOGIN", {
+      const resposta = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          usuario: usuarioLogin,
+          usuario: usuarioLogin.trim(),
           senha: senhaLogin,
         }),
       });
@@ -92,12 +95,23 @@ export default function AuthContainer() {
       const resultado = await resposta.json();
 
       if (!resposta.ok) {
-        throw new Error(resultado.mensagem || "Usuário ou senha incorretos.");
+        throw new Error(
+          resultado.erro?.mensagem || "Não foi possível realizar o login."
+        );
       }
 
-      setSucesso("Login realizado com sucesso!");
+      if (
+        typeof resultado.token !== "string" ||
+        !resultado.token ||
+        !resultado.usuario
+      ) {
+        throw new Error("A API retornou uma resposta de login incompleta.");
+      }
 
-      console.log("Login realizado:", resultado);
+      localStorage.setItem("token", resultado.token);
+      localStorage.setItem("usuario", JSON.stringify(resultado.usuario));
+
+      navigate("/home", { replace: true });
     } catch (error) {
       setErro(error.message || "Não foi possível realizar o login.");
     } finally {
@@ -109,39 +123,35 @@ export default function AuthContainer() {
   const handleCadastro = async (e) => {
     e.preventDefault();
 
+    if (carregando) return;
+
     setErro("");
     setSucesso("");
 
-    if (!nomeCadastro.trim()) {
-      setErro("Digite seu nome completo.");
+    const nome = nomeCadastro.trim();
+    const usuario = usuarioCadastro.trim();
+    const email = emailCadastro.trim();
+
+    if (!nome || [...nome].length > 50) {
+      setErro("Informe um nome com 1 a 50 caracteres.");
       return;
     }
 
-    if (!usuarioCadastro.trim()) {
-      setErro("Digite seu nome de usuário.");
-      return;
-    }
-
-    if (!validarUsuario(usuarioCadastro)) {
+    if (!validarUsuario(usuario)) {
       setErro(
-        "O usuário deve ter de 3 a 20 caracteres, usando letras, números ou _.",
+        "O usuário deve ter de 3 a 20 caracteres, usando letras, números ou _."
       );
       return;
     }
 
-    if (!emailCadastro.trim() || !validarEmail(emailCadastro)) {
-      setErro("Digite um e-mail válido.");
-      return;
-    }
-
-    if (!senhaCadastro.trim()) {
-      setErro("Digite sua senha.");
+    if (email.length > 100 || !validarEmail(email)) {
+      setErro("Digite um e-mail válido com até 100 caracteres.");
       return;
     }
 
     if (!validarSenha(senhaCadastro)) {
       setErro(
-        "A senha deve ter de 6 a 8 caracteres, contendo somente letras e números.",
+        "A senha deve ter de 6 a 8 caracteres, contendo somente letras e números."
       );
       return;
     }
@@ -149,28 +159,41 @@ export default function AuthContainer() {
     try {
       setCarregando(true);
 
-      const resposta = await fetch("SUA_URL_DA_API_CADASTRO", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          nome: nomeCadastro,
-          usuario: usuarioCadastro,
-          email: emailCadastro,
-          senha: senhaCadastro,
-        }),
-      });
+      const resposta = await fetch(
+        `${API_URL}/auth/cadastro`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            nome,
+            usuario,
+            email,
+            senha: senhaCadastro,
+          }),
+        }
+      );
 
       const resultado = await resposta.json();
 
       if (!resposta.ok) {
-        throw new Error(resultado.mensagem || "Erro ao realizar cadastro.");
+        throw new Error(
+          resultado.erro?.mensagem ||
+          "Não foi possível realizar o cadastro."
+        );
       }
 
-      setSucesso("Cadastro realizado com sucesso!");
+      setUsuarioLogin(usuario);
+      setSenhaLogin("");
 
-      console.log("Cadastro realizado:", resultado);
+      setNomeCadastro("");
+      setUsuarioCadastro("");
+      setEmailCadastro("");
+      setSenhaCadastro("");
+
+      setIsLogin(true);
+      setSucesso("Cadastro realizado com sucesso! Entre com sua senha.");
     } catch (error) {
       setErro(error.message || "Não foi possível realizar o cadastro.");
     } finally {

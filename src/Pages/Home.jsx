@@ -9,11 +9,21 @@ import {
   UserRound,
   Trophy,
 } from "lucide-react";
+import { API_URL } from "../services/api";
+
+const imagensAvatares = Object.fromEntries(
+  Object.entries(
+    import.meta.glob("../assets/avatares/*.png", {
+      eager: true,
+      import: "default",
+    })
+  ).map(([caminho, url]) => [caminho.split("/").pop(), url])
+);
 
 const dadosIniciais = {
   usuario: { nome: "Estudante", avatar: null },
   progressoGeral: 0,
-  medalhas: 0,
+  medalhas: null,
   desempenho: [],
 };
 
@@ -25,28 +35,64 @@ export default function Home() {
 
   // Integração API (Node.js)
   useEffect(() => {
+    const controller = new AbortController();
+
     const buscarDados = async () => {
       try {
         setCarregando(true);
-        // Exemplo com fetch ou axios:
-        // const resposta = await api.get("/api/home");
-        // setDados(resposta.data);
-        
-        // Mock provisório simulando delay de rede:
-        setTimeout(() => {
-          setDados(dadosIniciais);
-          setCarregando(false);
-        }, 500);
+        setErro("");
+
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          navigate("/", { replace: true });
+          return;
+        }
+
+        const resposta = await fetch(`${API_URL}/home`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          signal: controller.signal,
+        });
+
+        const resultado = await resposta.json();
+
+        if (controller.signal.aborted) return;
+
+        if (resposta.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("usuario");
+          navigate("/", { replace: true });
+          return;
+        }
+
+        if (!resposta.ok) {
+          throw new Error(
+            resultado.erro?.mensagem || "Não foi possível carregar os dados."
+          );
+        }
+
+        setDados(resultado);
       } catch (err) {
-        setErro("Não foi possível carregar os dados.");
-        setCarregando(false);
+        if (!controller.signal.aborted) {
+          setErro(err.message || "Não foi possível carregar os dados.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setCarregando(false);
+        }
       }
     };
 
     buscarDados();
-  }, []);
+
+    return () => controller.abort();
+  }, [navigate]);
 
   const { usuario, progressoGeral, medalhas, desempenho } = dados;
+
+  const avatarUrl = imagensAvatares[usuario.avatar];
 
   const melhorMateria = desempenho.length > 0
     ? [...desempenho].sort((a, b) => b.percentual - a.percentual)[0]
@@ -73,8 +119,12 @@ export default function Home() {
         {/* BOAS-VINDAS */}
         <section className="bg-white rounded-2xl p-7 shadow-sm flex items-center gap-5 mb-8">
           <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center overflow-hidden shrink-0">
-            {usuario.avatar ? (
-              <img src={usuario.avatar} alt="Avatar" className="w-full h-full object-cover" />
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt="Avatar do usuário"
+                className="w-full h-full object-cover"
+              />
             ) : (
               <UserRound size={38} className="text-blue-600" />
             )}
@@ -110,7 +160,7 @@ export default function Home() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-slate-500 text-sm">Suas conquistas</p>
-                <h3 className="text-3xl font-bold text-slate-800 mt-2">{medalhas} medalhas</h3>
+                <h3 className="text-3xl font-bold text-slate-800 mt-2">{medalhas === null ? "Em breve" : `${medalhas} medalhas`}</h3>
               </div>
               <div className="bg-yellow-100 p-4 rounded-xl">
                 <Medal size={30} className="text-yellow-600" />

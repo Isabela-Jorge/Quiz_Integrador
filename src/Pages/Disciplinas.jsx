@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { api, API_URL } from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, ArrowRight } from "lucide-react";
 // Importe sua instância do axios configurada:
@@ -9,36 +10,165 @@ export default function Disciplinas() {
   const [disciplinas, setDisciplinas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [iniciando, setIniciando] = useState(false);
+  const travaInicio = useRef(false);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function buscarDisciplinas() {
       try {
         setCarregando(true);
-        
-        // PONTO DE INTEGRAÇÃO COM A API (Node.js / MySQL):
-        // const resposta = await api.get("/api/disciplinas");
-        // setDisciplinas(resposta.data);
+        setErro("");
 
-        // Mock provisório para testes visuais (simulando 20 matérias e 60 questões):
-        setTimeout(() => {
-          const mockTemp = Array.from({ length: 20 }, (_, index) => ({
-            disciplinaId: index + 1,
-            nome: `Matéria ${index + 1}`,
-            totalQuestoes: 60,
-          }));
-          setDisciplinas(mockTemp);
-          setCarregando(false);
-        }, 500);
+        const token = localStorage.getItem("token");
 
+        if (!token) {
+          navigate("/", { replace: true });
+          return;
+        }
+
+        const resposta = await fetch(
+          `${API_URL}/disciplinas`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+          }
+        );
+
+        const resultado = await resposta.json();
+
+        if (controller.signal.aborted) return;
+
+        if (resposta.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("usuario");
+          navigate("/", { replace: true });
+          return;
+        }
+
+        if (!resposta.ok) {
+          throw new Error(
+            resultado.erro?.mensagem ||
+            "Não foi possível carregar as disciplinas."
+          );
+        }
+
+        setDisciplinas(resultado);
       } catch (err) {
-        console.error("Erro ao carregar disciplinas:", err);
-        setErro("Não foi possível carregar as disciplinas.");
-        setCarregando(false);
+        if (!controller.signal.aborted) {
+          setErro(
+            err.message || "Não foi possível carregar as disciplinas."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setCarregando(false);
+        }
       }
     }
 
     buscarDisciplinas();
-  }, []);
+
+    return () => controller.abort();
+  }, [navigate]);
+
+  async function iniciarQuiz(materiaId) {
+    if (travaInicio.current) return;
+
+    travaInicio.current = true;
+    setIniciando(true);
+    setErro("");
+
+    try {
+      const usuario = JSON.parse(
+        localStorage.getItem("usuario") || "null"
+      );
+
+      if (!usuario?.id) {
+        navigate("/", { replace: true });
+        return;
+      }
+
+      async function consultarEstado() {
+        const inicioConsulta = Date.now();
+
+        const dados = await api(
+          `/quiz/materia/${materiaId}/estado`
+        );
+
+        return {
+          ...dados,
+          // Desconta também o tempo gasto na consulta.
+          prazo: dados.finalizado
+            ? null
+            : inicioConsulta + dados.tempoRestanteMs,
+        };
+      }
+
+      let estado;
+
+      try {
+        estado = await consultarEstado();
+      } catch (falha) {
+        if (
+          falha.status !== 404 ||
+          falha.codigo !== "TENTATIVA_NAO_ENCONTRADA"
+        ) {
+          throw falha;
+        }
+
+        try {
+          await api("/quiz/iniciar", {
+            method: "POST",
+            body: { materiaId },
+          });
+        } catch (falhaInicio) {
+          // Outra aba pode ter iniciado ou concluído nesse intervalo.
+          if (
+            falhaInicio.codigo !== "QUIZ_EM_ANDAMENTO" &&
+            falhaInicio.codigo !== "QUIZ_JA_CONCLUIDO"
+          ) {
+            throw falhaInicio;
+          }
+        }
+
+        // Consulta o prazo real registrado no servidor.
+        estado = await consultarEstado();
+      }
+
+      const sessao = {
+        usuarioId: usuario.id,
+        tentativaId: estado.tentativaId,
+        materiaId: estado.materiaId,
+        quizId: estado.quizId,
+        questaoAtual: estado.questaoAtual,
+        prazo: estado.prazo,
+        finalizado: estado.finalizado,
+      };
+
+      sessionStorage.setItem(
+        `quiz:${usuario.id}:${estado.quizId}`,
+        JSON.stringify(sessao)
+      );
+
+      navigate(`/quiz/${estado.quizId}`, {
+        state: { sessao },
+      });
+    } catch (falha) {
+      if (falha.status === 401) {
+        navigate("/", { replace: true });
+        return;
+      }
+
+      setErro(falha.message || "Não foi possível abrir o quiz.");
+    } finally {
+      travaInicio.current = false;
+      setIniciando(false);
+    }
+  }
 
   if (carregando) {
     return (
@@ -56,12 +186,16 @@ export default function Disciplinas() {
           <p className="text-slate-500 mt-1">Selecione abaixo para iniciar o seu quiz e testar seus conhecimentos.</p>
         </div>
 
-        {erro ? (
-          <p className="text-red-500">{erro}</p>
-        ) : (
+        {erro && (
+          <p role="alert" className="mb-5 text-red-500">
+            {erro}
+          </p>
+        )}
+
+        {(
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {disciplinas.map((materia) => (
-              <div 
+              <div
                 key={materia.disciplinaId}
                 className="bg-white rounded-2xl p-6 shadow-sm flex flex-col justify-between hover:shadow-md transition border border-slate-200"
               >
@@ -80,10 +214,11 @@ export default function Disciplinas() {
                 </div>
 
                 <button
-                  onClick={() => navigate(`/quiz/${materia.disciplinaId}`)}
+                  onClick={() => iniciarQuiz(materia.disciplinaId)}
+                  disabled={iniciando}
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2"
                 >
-                  Iniciar Quiz
+                  {iniciando ? "Preparando..." : "Iniciar Quiz"}
                   <ArrowRight size={18} />
                 </button>
               </div>

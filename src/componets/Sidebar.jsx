@@ -4,6 +4,13 @@ import { NavLink, useNavigate } from "react-router-dom";
 export default function Sidebar() {
   const navigate = useNavigate();
 
+  function sair() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
+
+    navigate("/", { replace: true });
+  }
+
   const menuItems = [
     { nome: "Home", icone: House, rota: "/Home" },
     { nome: "Ranking", icone: Trophy, rota: "/Ranking" },
@@ -50,7 +57,7 @@ export default function Sidebar() {
       <div className="border-t border-blue-900 pt-5">
         <button
           type="button"
-          onClick={() => navigate("/")}
+          onClick={sair}
           className="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-red-300 hover:bg-red-500/10 hover:text-red-200 transition-all"
         >
           <LogOut size={21} />
