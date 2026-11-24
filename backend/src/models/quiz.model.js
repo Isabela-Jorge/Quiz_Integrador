@@ -98,6 +98,11 @@ const criarTentativaQuiz = async (usuarioId, materiaId, refazer) => {
             return { erro: "QUIZ_EM_ANDAMENTO" };
         }
 
+        if (!refazer && concluida) {
+            await conexao.rollback();
+            return { erro: "QUIZ_JA_CONCLUIDO" };
+        }
+
         // No fluxo de refazer, a tentativa anterior precisa estar concluída.
         if (refazer && !concluida) {
             await conexao.rollback();
@@ -500,6 +505,135 @@ const buscarResultadoQuiz = async (usuarioId, quizId) => {
     };
 };
 
+const buscarEstadoQuizPorMateria = async (usuarioId, materiaId) => {
+    const conexao = await pool.getConnection();
+
+    try {
+        await conexao.beginTransaction();
+
+        const [tentativas] = await conexao.execute(`
+            SELECT
+                t.id,
+                t.quiz_id,
+                t.status
+            FROM tentativa AS t
+            INNER JOIN quiz AS q ON q.id = t.quiz_id
+            WHERE t.usuario_id = ?
+              AND q.disciplina_id = ?
+            ORDER BY
+                (t.status = 'EM_ANDAMENTO') DESC,
+                t.id DESC
+            FOR UPDATE
+        `, [usuarioId, materiaId]);
+
+        const abertas = tentativas.filter(
+            tentativa => tentativa.status === "EM_ANDAMENTO"
+        );
+
+        if (abertas.length > 1) {
+            return { erro: "TENTATIVA_AMBIGUA" };
+        }
+
+        const tentativa = abertas[0] ?? tentativas[0];
+
+        if (!tentativa) {
+            return null;
+        }
+
+        if (tentativa.status === "FINALIZADA") {
+            return {
+                tentativaId: tentativa.id,
+                quizId: tentativa.quiz_id,
+                materiaId,
+                finalizado: true,
+                questaoAtual: null,
+                tempoRestanteMs: 0
+            };
+        }
+
+        const [questoes] = await conexao.execute(`
+            SELECT
+                q.id,
+                q.enunciado,
+                q.dificuldade,
+                tq.ordem,
+                TIMESTAMPDIFF(
+                    MICROSECOND,
+                    tq.iniciada_em,
+                    NOW(3)
+                ) AS tempo_decorrido_micros,
+                ra.id AS resposta_id
+            FROM tentativa_questao AS tq
+            INNER JOIN questao AS q
+                ON q.id = tq.questao_id
+               AND q.quiz_id = tq.quiz_id
+            LEFT JOIN resposta_aluno AS ra
+                ON ra.tentativa_id = tq.tentativa_id
+               AND ra.questao_id = tq.questao_id
+            WHERE tq.tentativa_id = ?
+              AND tq.quiz_id = ?
+            ORDER BY tq.ordem
+        `, [tentativa.id, tentativa.quiz_id]);
+
+        if (questoes.length !== 10) {
+            return { erro: "TENTATIVA_INCOMPLETA" };
+        }
+
+        const atual = questoes.find(
+            questao => questao.resposta_id === null
+        );
+
+        if (!atual) {
+            return { erro: "TENTATIVA_INCONSISTENTE" };
+        }
+
+        if (atual.tempo_decorrido_micros === null) {
+            return { erro: "QUESTAO_SEM_INICIO_REGISTRADO" };
+        }
+
+        const [alternativas] = await conexao.execute(`
+            SELECT id, texto_alternativa AS texto
+            FROM alternativa
+            WHERE questao_id = ?
+            ORDER BY id
+        `, [atual.id]);
+
+        const decorridoMs =
+            Number(atual.tempo_decorrido_micros) / 1000;
+
+        return {
+            tentativaId: tentativa.id,
+            quizId: tentativa.quiz_id,
+            materiaId,
+            finalizado: false,
+            tempoRestanteMs: Math.max(
+                0,
+                Math.min(15000, 15000 - decorridoMs)
+            ),
+            questaoAtual: {
+                id: atual.id,
+                enunciado: atual.enunciado,
+                alternativas,
+                dificuldade: atual.dificuldade
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .toLowerCase()
+                    .replace(/^medio$/, "media"),
+                tempoLimiteSegundos: 15,
+                numero: atual.ordem,
+                totalQuestoes: questoes.length
+            }
+        };
+    } finally {
+        // Consulta sem gravação: encerra a transação e libera os bloqueios.
+        try {
+            await conexao.rollback();
+        } finally {
+            conexao.release();
+        }
+    }
+};
+
 const iniciarQuiz = (usuarioId, materiaId) =>
     criarTentativaQuiz(usuarioId, materiaId, false);
 
@@ -513,5 +647,6 @@ module.exports = {
     iniciarQuiz,
     responderQuiz,
     buscarResultadoQuiz,
-    refazerQuiz
+    refazerQuiz,
+    buscarEstadoQuizPorMateria
 };

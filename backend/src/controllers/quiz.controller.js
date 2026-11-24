@@ -341,6 +341,75 @@ const refazerQuiz = async (req, res) => {
     }
 };
 
+const buscarEstadoQuizPorMateria = async (req, res) => {
+    const materiaId = Number(req.params.materiaId);
+
+    if (!Number.isSafeInteger(materiaId) || materiaId <= 0) {
+        return res.status(400).json({
+            erro: {
+                codigo: "MATERIA_ID_INVALIDO",
+                mensagem: "Informe um ID de matéria válido."
+            }
+        });
+    }
+
+    try {
+        const resultado = await QuizModel.buscarEstadoQuizPorMateria(
+            req.usuario.id,
+            materiaId
+        );
+
+        // Evita reutilizar uma resposta antiga com prazo desatualizado.
+        res.set("Cache-Control", "no-store");
+
+        if (!resultado) {
+            return res.status(404).json({
+                erro: {
+                    codigo: "TENTATIVA_NAO_ENCONTRADA",
+                    mensagem: "Nenhuma tentativa encontrada para esta matéria."
+                }
+            });
+        }
+
+        if (!resultado.erro) {
+            return res.status(200).json(resultado);
+        }
+
+        const erros = {
+            TENTATIVA_AMBIGUA:
+                "Há mais de uma tentativa em andamento para esta matéria.",
+            TENTATIVA_INCOMPLETA:
+                "A tentativa não possui as 10 questões esperadas.",
+            TENTATIVA_INCONSISTENTE:
+                "A tentativa está em andamento, mas não possui questão pendente.",
+            QUESTAO_SEM_INICIO_REGISTRADO:
+                "O início desta questão não está registrado. A tentativa precisa ser verificada."
+        };
+
+        const mensagem = erros[resultado.erro];
+
+        if (mensagem) {
+            return res.status(409).json({
+                erro: {
+                    codigo: resultado.erro,
+                    mensagem
+                }
+            });
+        }
+
+        throw new Error(resultado.erro);
+    } catch (erro) {
+        console.error("Erro ao consultar estado do quiz:", erro.message);
+
+        return res.status(500).json({
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Não foi possível consultar a tentativa do quiz."
+            }
+        });
+    }
+};
+
 module.exports = {
     listarQuizzes,
     buscarQuizPorId,
@@ -348,5 +417,6 @@ module.exports = {
     iniciarQuiz,
     responderQuiz,
     buscarResultadoQuiz,
-    refazerQuiz
+    refazerQuiz,
+    buscarEstadoQuizPorMateria
 };
