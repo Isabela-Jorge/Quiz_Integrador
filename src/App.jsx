@@ -7,6 +7,8 @@ import {
   Outlet,
 } from "react-router-dom";
 
+import RotaProtegida from "./componets/RotaProtegida";
+
 // Páginas
 import Login from "./Pages/Login";
 import Home from "./Pages/Home";
@@ -44,20 +46,25 @@ function App() {
         <Route path="/" element={<Login />} />
 
         {/* Páginas internas */}
-        <Route element={<LayoutPrincipal />}>
+        <Route element={<RotaProtegida />}>
 
-          <Route path="/home" element={<Home />} />
+          <Route element={<LayoutPrincipal />}>
 
-          <Route path="/ranking" element={<Ranking />} />
+            <Route path="/home" element={<Home />} />
 
-          <Route path="/disciplinas" element={<Disciplinas />} />
+            <Route path="/ranking" element={<Ranking />} />
 
-          <Route path="/perfil" element={<Perfil />} />
+            <Route path="/disciplinas" element={<Disciplinas />} />
 
-          {/* Página do Quiz */}
-          <Route path="/quiz/:quizId" element={<Quiz />} />
+            <Route path="/perfil" element={<Perfil />} />
+
+            {/* Página do Quiz */}
+            <Route path="/quiz/:quizId" element={<Quiz />} />
+
+          </Route>
 
         </Route>
+
 
         {/* Rota inexistente */}
         <Route
