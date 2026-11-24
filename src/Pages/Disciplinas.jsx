@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { api } from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, ArrowRight } from "lucide-react";
 // Importe sua instância do axios configurada:
@@ -9,36 +10,124 @@ export default function Disciplinas() {
   const [disciplinas, setDisciplinas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [iniciando, setIniciando] = useState(false);
+  const travaInicio = useRef(false);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function buscarDisciplinas() {
       try {
         setCarregando(true);
-        
-        // PONTO DE INTEGRAÇÃO COM A API (Node.js / MySQL):
-        // const resposta = await api.get("/api/disciplinas");
-        // setDisciplinas(resposta.data);
+        setErro("");
 
-        // Mock provisório para testes visuais (simulando 20 matérias e 60 questões):
-        setTimeout(() => {
-          const mockTemp = Array.from({ length: 20 }, (_, index) => ({
-            disciplinaId: index + 1,
-            nome: `Matéria ${index + 1}`,
-            totalQuestoes: 60,
-          }));
-          setDisciplinas(mockTemp);
-          setCarregando(false);
-        }, 500);
+        const token = localStorage.getItem("token");
 
+        if (!token) {
+          navigate("/", { replace: true });
+          return;
+        }
+
+        const resposta = await fetch(
+          "http://localhost:3000/api/disciplinas",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+          }
+        );
+
+        const resultado = await resposta.json();
+
+        if (controller.signal.aborted) return;
+
+        if (resposta.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("usuario");
+          navigate("/", { replace: true });
+          return;
+        }
+
+        if (!resposta.ok) {
+          throw new Error(
+            resultado.erro?.mensagem ||
+            "Não foi possível carregar as disciplinas."
+          );
+        }
+
+        setDisciplinas(resultado);
       } catch (err) {
-        console.error("Erro ao carregar disciplinas:", err);
-        setErro("Não foi possível carregar as disciplinas.");
-        setCarregando(false);
+        if (!controller.signal.aborted) {
+          setErro(
+            err.message || "Não foi possível carregar as disciplinas."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setCarregando(false);
+        }
       }
     }
 
     buscarDisciplinas();
-  }, []);
+
+    return () => controller.abort();
+  }, [navigate]);
+
+  async function iniciarQuiz(materiaId) {
+    if (travaInicio.current) return;
+
+    travaInicio.current = true;
+    setIniciando(true);
+    setErro("");
+
+    try {
+      const usuario = JSON.parse(
+        localStorage.getItem("usuario") || "null"
+      );
+
+      if (!usuario?.id) {
+        navigate("/", { replace: true });
+        return;
+      }
+
+      const dados = await api("/quiz/iniciar", {
+        method: "POST",
+        body: { materiaId },
+      });
+
+      const sessao = {
+        usuarioId: usuario.id,
+        materiaId,
+        quizId: dados.quizId,
+        questaoAtual: dados.questaoAtual,
+        prazo:
+          Date.now() +
+          dados.questaoAtual.tempoLimiteSegundos * 1000,
+        finalizado: false,
+      };
+
+      sessionStorage.setItem(
+        `quiz:${usuario.id}:${dados.quizId}`,
+        JSON.stringify(sessao)
+      );
+
+      navigate(`/quiz/${dados.quizId}`, {
+        state: { sessao },
+      });
+    } catch (falha) {
+      if (falha.status === 401) {
+        navigate("/", { replace: true });
+        return;
+      }
+
+      setErro(falha.message);
+    } finally {
+      travaInicio.current = false;
+      setIniciando(false);
+    }
+  }
 
   if (carregando) {
     return (
@@ -61,7 +150,7 @@ export default function Disciplinas() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {disciplinas.map((materia) => (
-              <div 
+              <div
                 key={materia.disciplinaId}
                 className="bg-white rounded-2xl p-6 shadow-sm flex flex-col justify-between hover:shadow-md transition border border-slate-200"
               >
@@ -80,10 +169,11 @@ export default function Disciplinas() {
                 </div>
 
                 <button
-                  onClick={() => navigate(`/quiz/${materia.disciplinaId}`)}
+                  onClick={() => iniciarQuiz(materia.disciplinaId)}
+                  disabled={iniciando}
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2"
                 >
-                  Iniciar Quiz
+                  {iniciando ? "Preparando..." : "Iniciar Quiz"}
                   <ArrowRight size={18} />
                 </button>
               </div>

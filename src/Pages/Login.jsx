@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import miniEinstein from "../assets/Einteins/miniEinstein-boasVindas.png";
+import { useNavigate } from "react-router-dom";
 
 export default function AuthContainer() {
+  const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
 
   //ocultação de senhas
@@ -78,13 +80,13 @@ export default function AuthContainer() {
     try {
       setCarregando(true);
 
-      const resposta = await fetch("SUA_URL_DA_API_LOGIN", {
+      const resposta = await fetch("http://localhost:3000/api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          usuario: usuarioLogin,
+          usuario: usuarioLogin.trim(),
           senha: senhaLogin,
         }),
       });
@@ -92,12 +94,23 @@ export default function AuthContainer() {
       const resultado = await resposta.json();
 
       if (!resposta.ok) {
-        throw new Error(resultado.mensagem || "Usuário ou senha incorretos.");
+        throw new Error(
+          resultado.erro?.mensagem || "Não foi possível realizar o login."
+        );
       }
 
-      setSucesso("Login realizado com sucesso!");
+      if (
+        typeof resultado.token !== "string" ||
+        !resultado.token ||
+        !resultado.usuario
+      ) {
+        throw new Error("A API retornou uma resposta de login incompleta.");
+      }
 
-      console.log("Login realizado:", resultado);
+      localStorage.setItem("token", resultado.token);
+      localStorage.setItem("usuario", JSON.stringify(resultado.usuario));
+
+      navigate("/home", { replace: true });
     } catch (error) {
       setErro(error.message || "Não foi possível realizar o login.");
     } finally {

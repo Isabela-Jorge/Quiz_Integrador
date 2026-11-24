@@ -7,45 +7,55 @@ import {
   Star,
 } from "lucide-react";
 
-const API_URL = "http://localhost:3000/api/ranking";
+import { useNavigate } from "react-router-dom";
+import { api } from "../services/api";
 
 export default function Ranking() {
   const [ranking, setRanking] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
-  // Futuramente, receber o ID do usuário autenticado.
-  const usuarioLogadoId = null;
+  const navigate = useNavigate();
+
+  const usuarioLogadoId = JSON.parse(
+    localStorage.getItem("usuario") || "null"
+  )?.id ?? null;
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function buscarRanking() {
       try {
         setCarregando(true);
         setErro("");
 
-        const resposta = await fetch(API_URL);
+        const dados = await api("/ranking", {
+          signal: controller.signal,
+        });
 
-        if (!resposta.ok) {
-          throw new Error("Não foi possível carregar o ranking.");
+        if (!controller.signal.aborted) {
+          setRanking(dados);
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        if (error.status === 401) {
+          navigate("/", { replace: true });
+          return;
         }
 
-        const dados = await resposta.json();
-
-        setRanking(
-          [...(dados.ranking || [])].sort(
-            (a, b) =>
-              b.pontuacaoTotal - a.pontuacaoTotal
-          )
-        );
-      } catch (error) {
         setErro(error.message);
       } finally {
-        setCarregando(false);
+        if (!controller.signal.aborted) {
+          setCarregando(false);
+        }
       }
     }
 
     buscarRanking();
-  }, []);
+
+    return () => controller.abort();
+  }, [navigate]);
 
   const primeiros = ranking.slice(0, 3);
 
@@ -107,16 +117,15 @@ export default function Ranking() {
               <div className="flex items-end justify-center gap-3 md:gap-8">
 
                 {jogadoresPodio.map((jogador) => {
-                  const posicao =
-                    ranking.findIndex(
-                      (item) => item.id === jogador.id
-                    ) + 1;
+                  const posicao = jogador.posicao;
 
-                  const altura = alturas[posicao - 1];
+                  const altura =
+                    posicao === 1 ? "h-48" :
+                      posicao === 2 ? "h-36" : "h-28";
 
                   return (
                     <div
-                      key={jogador.id}
+                      key={jogador.alunoId}
                       className="flex w-1/3 max-w-48 flex-col items-center"
                       style={{
                         order:
@@ -153,7 +162,7 @@ export default function Ranking() {
                       </p>
 
                       <p className="mb-3 text-xs text-gray-500">
-                        {jogador.pontuacaoTotal.toLocaleString("pt-BR")} pts
+                        {jogador.pontuacao.toLocaleString("pt-BR")} pts
                       </p>
 
                       <div
@@ -190,14 +199,14 @@ export default function Ranking() {
               </div>
 
               <div className="space-y-3">
-                {ranking.map((jogador, index) => {
+                {ranking.map((jogador) => {
                   const souEu =
                     usuarioLogadoId !== null &&
-                    jogador.id === usuarioLogadoId;
+                    jogador.alunoId === usuarioLogadoId;
 
                   return (
                     <div
-                      key={jogador.id}
+                      key={jogador.alunoId}
                       className={`flex items-center justify-between rounded-xl p-4 ${
                         souEu
                           ? "border border-purple-300 bg-purple-50"
@@ -207,7 +216,7 @@ export default function Ranking() {
                       <div className="flex min-w-0 items-center gap-3">
 
                         <span className="w-7 shrink-0 text-center font-bold text-gray-500">
-                          {index + 1}º
+                          {jogador.posicao}º
                         </span>
 
                         {jogador.avatar ? (
@@ -240,7 +249,7 @@ export default function Ranking() {
                         />
 
                         <span className="font-bold text-[#29234D]">
-                          {jogador.pontuacaoTotal.toLocaleString("pt-BR")}
+                          {jogador.pontuacao.toLocaleString("pt-BR")}
                         </span>
 
                         <span className="hidden text-xs text-gray-400 sm:inline">

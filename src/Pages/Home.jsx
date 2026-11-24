@@ -13,7 +13,7 @@ import {
 const dadosIniciais = {
   usuario: { nome: "Estudante", avatar: null },
   progressoGeral: 0,
-  medalhas: 0,
+  medalhas: null,
   desempenho: [],
 };
 
@@ -25,26 +25,60 @@ export default function Home() {
 
   // Integração API (Node.js)
   useEffect(() => {
+    const controller = new AbortController();
+
     const buscarDados = async () => {
       try {
         setCarregando(true);
-        // Exemplo com fetch ou axios:
-        // const resposta = await api.get("/api/home");
-        // setDados(resposta.data);
-        
-        // Mock provisório simulando delay de rede:
-        setTimeout(() => {
-          setDados(dadosIniciais);
-          setCarregando(false);
-        }, 500);
+        setErro("");
+
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          navigate("/", { replace: true });
+          return;
+        }
+
+        const resposta = await fetch("http://localhost:3000/api/home", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          signal: controller.signal,
+        });
+
+        const resultado = await resposta.json();
+
+        if (controller.signal.aborted) return;
+
+        if (resposta.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("usuario");
+          navigate("/", { replace: true });
+          return;
+        }
+
+        if (!resposta.ok) {
+          throw new Error(
+            resultado.erro?.mensagem || "Não foi possível carregar os dados."
+          );
+        }
+
+        setDados(resultado);
       } catch (err) {
-        setErro("Não foi possível carregar os dados.");
-        setCarregando(false);
+        if (!controller.signal.aborted) {
+          setErro(err.message || "Não foi possível carregar os dados.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setCarregando(false);
+        }
       }
     };
 
     buscarDados();
-  }, []);
+
+    return () => controller.abort();
+  }, [navigate]);
 
   const { usuario, progressoGeral, medalhas, desempenho } = dados;
 
@@ -110,7 +144,7 @@ export default function Home() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-slate-500 text-sm">Suas conquistas</p>
-                <h3 className="text-3xl font-bold text-slate-800 mt-2">{medalhas} medalhas</h3>
+                <h3 className="text-3xl font-bold text-slate-800 mt-2">{medalhas === null ? "Em breve" : `${medalhas} medalhas`}</h3>
               </div>
               <div className="bg-yellow-100 p-4 rounded-xl">
                 <Medal size={30} className="text-yellow-600" />
