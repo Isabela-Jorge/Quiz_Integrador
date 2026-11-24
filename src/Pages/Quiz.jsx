@@ -15,21 +15,29 @@ export default function Quiz() {
   const chaveSessao = `quiz:${usuarioId}:${quizId}`;
 
   const [sessao, setSessao] = useState(() => {
-    const recebida = location.state?.sessao;
-
-    if (
-      recebida &&
-      recebida.usuarioId === usuarioId &&
-      recebida.quizId === Number(quizId)
-    ) {
-      return recebida;
+    function sessaoValida(valor) {
+      return (
+        valor &&
+        valor.usuarioId === usuarioId &&
+        valor.quizId === Number(quizId)
+      );
     }
 
     try {
-      return JSON.parse(sessionStorage.getItem(chaveSessao) || "null");
+      const salva = JSON.parse(
+        sessionStorage.getItem(chaveSessao) || "null"
+      );
+
+      if (sessaoValida(salva)) {
+        return salva;
+      }
     } catch {
-      return null;
+      sessionStorage.removeItem(chaveSessao);
     }
+
+    const recebida = location.state?.sessao;
+
+    return sessaoValida(recebida) ? recebida : null;
   });
 
   const [resultado, setResultado] = useState(null);

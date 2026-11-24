@@ -92,28 +92,69 @@ export default function Disciplinas() {
         return;
       }
 
-      const dados = await api("/quiz/iniciar", {
-        method: "POST",
-        body: { materiaId },
-      });
+      async function consultarEstado() {
+        const inicioConsulta = Date.now();
+
+        const dados = await api(
+          `/quiz/materia/${materiaId}/estado`
+        );
+
+        return {
+          ...dados,
+          // Desconta também o tempo gasto na consulta.
+          prazo: dados.finalizado
+            ? null
+            : inicioConsulta + dados.tempoRestanteMs,
+        };
+      }
+
+      let estado;
+
+      try {
+        estado = await consultarEstado();
+      } catch (falha) {
+        if (
+          falha.status !== 404 ||
+          falha.codigo !== "TENTATIVA_NAO_ENCONTRADA"
+        ) {
+          throw falha;
+        }
+
+        try {
+          await api("/quiz/iniciar", {
+            method: "POST",
+            body: { materiaId },
+          });
+        } catch (falhaInicio) {
+          // Outra aba pode ter iniciado ou concluído nesse intervalo.
+          if (
+            falhaInicio.codigo !== "QUIZ_EM_ANDAMENTO" &&
+            falhaInicio.codigo !== "QUIZ_JA_CONCLUIDO"
+          ) {
+            throw falhaInicio;
+          }
+        }
+
+        // Consulta o prazo real registrado no servidor.
+        estado = await consultarEstado();
+      }
 
       const sessao = {
         usuarioId: usuario.id,
-        materiaId,
-        quizId: dados.quizId,
-        questaoAtual: dados.questaoAtual,
-        prazo:
-          Date.now() +
-          dados.questaoAtual.tempoLimiteSegundos * 1000,
-        finalizado: false,
+        tentativaId: estado.tentativaId,
+        materiaId: estado.materiaId,
+        quizId: estado.quizId,
+        questaoAtual: estado.questaoAtual,
+        prazo: estado.prazo,
+        finalizado: estado.finalizado,
       };
 
       sessionStorage.setItem(
-        `quiz:${usuario.id}:${dados.quizId}`,
+        `quiz:${usuario.id}:${estado.quizId}`,
         JSON.stringify(sessao)
       );
 
-      navigate(`/quiz/${dados.quizId}`, {
+      navigate(`/quiz/${estado.quizId}`, {
         state: { sessao },
       });
     } catch (falha) {
@@ -122,7 +163,7 @@ export default function Disciplinas() {
         return;
       }
 
-      setErro(falha.message);
+      setErro(falha.message || "Não foi possível abrir o quiz.");
     } finally {
       travaInicio.current = false;
       setIniciando(false);
@@ -145,9 +186,13 @@ export default function Disciplinas() {
           <p className="text-slate-500 mt-1">Selecione abaixo para iniciar o seu quiz e testar seus conhecimentos.</p>
         </div>
 
-        {erro ? (
-          <p className="text-red-500">{erro}</p>
-        ) : (
+        {erro && (
+          <p role="alert" className="mb-5 text-red-500">
+            {erro}
+          </p>
+        )}
+
+        {(
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {disciplinas.map((materia) => (
               <div
