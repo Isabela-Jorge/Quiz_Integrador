@@ -6,7 +6,10 @@ const listarAlternativasPorQuestao = async (req, res) => {
 
         if (!Number.isSafeInteger(questaoId) || questaoId <= 0) {
             return res.status(400).json({
-                mensagem: "ID da questão inválido."
+                erro: {
+                    codigo: "QUESTAO_ID_INVALIDO",
+                    mensagem: "ID da questão inválido."
+                }
             });
         }
 
@@ -19,7 +22,10 @@ const listarAlternativasPorQuestao = async (req, res) => {
         console.error("Erro ao listar alternativas:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar alternativas."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar alternativas."
+            }
         });
     }
 };
