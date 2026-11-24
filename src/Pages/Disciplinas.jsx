@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api } from "../services/api";
+import { api, API_URL } from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, ArrowRight } from "lucide-react";
 // Importe sua instância do axios configurada:
@@ -29,7 +29,7 @@ export default function Disciplinas() {
         }
 
         const resposta = await fetch(
-          "http://localhost:3000/api/disciplinas",
+          `${API_URL}/disciplinas`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

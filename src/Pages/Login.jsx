@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import miniEinstein from "../assets/Einteins/miniEinstein-boasVindas.png";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../services/api";
 
 export default function AuthContainer() {
   const navigate = useNavigate();
@@ -80,7 +81,7 @@ export default function AuthContainer() {
     try {
       setCarregando(true);
 
-      const resposta = await fetch("http://localhost:3000/api/auth/login", {
+      const resposta = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -159,7 +160,7 @@ export default function AuthContainer() {
       setCarregando(true);
 
       const resposta = await fetch(
-        "http://localhost:3000/api/auth/cadastro",
+        `${API_URL}/auth/cadastro`,
         {
           method: "POST",
           headers: {

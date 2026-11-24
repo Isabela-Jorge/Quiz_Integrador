@@ -9,6 +9,7 @@ import {
   UserRound,
   Trophy,
 } from "lucide-react";
+import { API_URL } from "../services/api";
 
 const imagensAvatares = Object.fromEntries(
   Object.entries(
@@ -48,7 +49,7 @@ export default function Home() {
           return;
         }
 
-        const resposta = await fetch("http://localhost:3000/api/home", {
+        const resposta = await fetch(`${API_URL}/home`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
