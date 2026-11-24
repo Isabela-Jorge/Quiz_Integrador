@@ -29,6 +29,7 @@ const listarRanking = async () => {
             ) AS posicao,
             u.id AS alunoId,
             u.nome,
+            u.avatar,
             COALESCE(p.pontuacao, 0) AS pontuacao
         FROM usuario AS u
         LEFT JOIN pontuacoes AS p
@@ -42,6 +43,7 @@ const listarRanking = async () => {
         posicao: Number(linha.posicao),
         alunoId: linha.alunoId,
         nome: linha.nome,
+        avatar: linha.avatar ?? null,
         pontuacao: Number(linha.pontuacao)
     }));
 };
