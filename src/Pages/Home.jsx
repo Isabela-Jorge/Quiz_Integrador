@@ -10,6 +10,15 @@ import {
   Trophy,
 } from "lucide-react";
 
+const imagensAvatares = Object.fromEntries(
+  Object.entries(
+    import.meta.glob("../assets/avatares/*.png", {
+      eager: true,
+      import: "default",
+    })
+  ).map(([caminho, url]) => [caminho.split("/").pop(), url])
+);
+
 const dadosIniciais = {
   usuario: { nome: "Estudante", avatar: null },
   progressoGeral: 0,
@@ -82,6 +91,8 @@ export default function Home() {
 
   const { usuario, progressoGeral, medalhas, desempenho } = dados;
 
+  const avatarUrl = imagensAvatares[usuario.avatar];
+
   const melhorMateria = desempenho.length > 0
     ? [...desempenho].sort((a, b) => b.percentual - a.percentual)[0]
     : null;
@@ -107,8 +118,12 @@ export default function Home() {
         {/* BOAS-VINDAS */}
         <section className="bg-white rounded-2xl p-7 shadow-sm flex items-center gap-5 mb-8">
           <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center overflow-hidden shrink-0">
-            {usuario.avatar ? (
-              <img src={usuario.avatar} alt="Avatar" className="w-full h-full object-cover" />
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt="Avatar do usuário"
+                className="w-full h-full object-cover"
+              />
             ) : (
               <UserRound size={38} className="text-blue-600" />
             )}

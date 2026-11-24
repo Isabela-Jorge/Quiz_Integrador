@@ -10,6 +10,15 @@ import {
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 
+const imagensAvatares = Object.fromEntries(
+  Object.entries(
+    import.meta.glob("../assets/avatares/*.png", {
+      eager: true,
+      import: "default",
+    })
+  ).map(([caminho, url]) => [caminho.split("/").pop(), url])
+);
+
 export default function Ranking() {
   const [ranking, setRanking] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -145,9 +154,9 @@ export default function Ranking() {
                         />
                       )}
 
-                      {jogador.avatar ? (
+                      {imagensAvatares[jogador.avatar] ? (
                         <img
-                          src={jogador.avatar}
+                          src={imagensAvatares[jogador.avatar]}
                           alt={jogador.nome}
                           className="mb-2 h-16 w-16 rounded-full border-4 border-white object-cover shadow"
                         />
@@ -219,9 +228,9 @@ export default function Ranking() {
                           {jogador.posicao}º
                         </span>
 
-                        {jogador.avatar ? (
+                        {imagensAvatares[jogador.avatar] ? (
                           <img
-                            src={jogador.avatar}
+                            src={imagensAvatares[jogador.avatar]}
                             alt={jogador.nome}
                             className="h-11 w-11 shrink-0 rounded-full object-cover"
                           />
