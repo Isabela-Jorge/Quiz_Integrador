@@ -199,6 +199,74 @@ export default function Quiz() {
     return () => clearInterval(intervalo);
   }, [questao, sessao, enviando, erro, responder]);
 
+  async function recuperarTentativa() {
+    if (travaEnvio.current || !sessao) return;
+
+    travaEnvio.current = true;
+    setEnviando(true);
+    setAviso("");
+
+    try {
+      const dados = await api(
+        `/quiz/materia/${sessao.materiaId}/estado`
+      );
+
+      if (dados.quizId !== Number(quizId)) {
+        throw new Error(
+          "O quiz desta matéria mudou. Volte às disciplinas."
+        );
+      }
+
+      const mesmaQuestao =
+        !dados.finalizado &&
+        dados.questaoAtual.id === sessao.questaoAtual?.id;
+
+      const novaSessao = {
+        usuarioId,
+        tentativaId: dados.tentativaId,
+        materiaId: dados.materiaId,
+        quizId: dados.quizId,
+        questaoAtual: dados.questaoAtual,
+        finalizado: dados.finalizado,
+        prazo: dados.finalizado
+          ? null
+          : Date.now() + dados.tempoRestanteMs,
+      };
+
+      guardarSessao(novaSessao);
+      setResultado(null);
+      setErro("");
+
+      if (dados.finalizado) {
+        // Também permite consultar novamente um resultado já finalizado.
+        setTentativaConsulta((valor) => valor + 1);
+      } else {
+        setSegundos(
+          Math.ceil(dados.tempoRestanteMs / 1000)
+        );
+
+        setAviso(
+          mesmaQuestao
+            ? "Questão atual confirmada no servidor. O prazo original continua valendo."
+            : "Tentativa sincronizada. Exibindo a questão atual do servidor."
+        );
+      }
+    } catch (falha) {
+      if (falha.status === 401) {
+        navigate("/", { replace: true });
+        return;
+      }
+
+      setErro(
+        falha.message ||
+        "Não foi possível recuperar a tentativa. Tente novamente."
+      );
+    } finally {
+      travaEnvio.current = false;
+      setEnviando(false);
+    }
+  }
+
   async function refazerQuiz() {
     if (travaEnvio.current || !resultado) return;
 
@@ -405,7 +473,7 @@ export default function Quiz() {
 
           {enviando && (
             <p role="status" className="mt-5 text-[#6482a4]">
-              Salvando resposta...
+              Processando tentativa...
             </p>
           )}
 
@@ -417,14 +485,12 @@ export default function Quiz() {
                 a resposta pode ter sido recebida pelo servidor.
               </p>
               <button
-                onClick={() => {
-                  setErro("");
-                  void responder(null);
-                }}
+                type="button"
+                onClick={recuperarTentativa}
                 disabled={enviando}
-                className="mt-3 underline"
+                className="mt-3 underline disabled:opacity-50"
               >
-                Tentar registrar sem alternativa
+                {enviando ? "Consultando..." : "Recuperar tentativa"}
               </button>
             </div>
           )}
