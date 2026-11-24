@@ -11,7 +11,10 @@ const listarQuizzes = async (req, res) => {
         console.error("Erro ao listar quizzes:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar quizzes."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar quizzes."
+            }
         });
     }
 };
@@ -22,7 +25,10 @@ const buscarQuizPorId = async (req, res) => {
 
         if (!Number.isSafeInteger(id) || id <= 0) {
             return res.status(400).json({
-                mensagem: "ID do quiz inválido."
+                erro: {
+                    codigo: "QUIZ_ID_INVALIDO",
+                    mensagem: "ID do quiz inválido."
+                }
             });
         }
 
@@ -30,7 +36,10 @@ const buscarQuizPorId = async (req, res) => {
 
         if (!quiz) {
             return res.status(404).json({
-                mensagem: "Quiz não encontrado."
+                erro: {
+                    codigo: "QUIZ_NAO_ENCONTRADO",
+                    mensagem: "Quiz não encontrado."
+                }
             });
         }
 
@@ -40,7 +49,10 @@ const buscarQuizPorId = async (req, res) => {
         console.error("Erro ao buscar quiz:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar quiz."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar quiz."
+            }
         });
     }
 };
@@ -51,7 +63,10 @@ const listarQuizzesPorDisciplina = async (req, res) => {
 
         if (!Number.isSafeInteger(disciplinaId) || disciplinaId <= 0) {
             return res.status(400).json({
-                mensagem: "ID da disciplina inválido."
+                erro: {
+                    codigo: "ID_DISCIPLINA_INVALIDO",
+                    mensagem: "ID da disciplina inválido."
+                }
             });
         }
 
@@ -59,7 +74,10 @@ const listarQuizzesPorDisciplina = async (req, res) => {
 
         if (!disciplina) {
             return res.status(404).json({
-                mensagem: "Disciplina não encontrada."
+                erro: {
+                    codigo: "DISCIPLINA_NAO_ENCONTRADA",
+                    mensagem: "Disciplina não encontrada."
+                }
             });
         }
 
@@ -71,7 +89,10 @@ const listarQuizzesPorDisciplina = async (req, res) => {
         console.error("Erro ao listar quizzes da disciplina:", erro.message);
 
         return res.status(500).json({
-            mensagem: "Erro interno ao buscar quizzes da disciplina."
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Erro interno ao buscar quizzes da disciplina."
+            }
         });
     }
 };
@@ -180,6 +201,7 @@ const responderQuiz = async (req, res) => {
             TENTATIVA_ENCERRADA: [409, "Esta tentativa já foi encerrada."],
             QUESTAO_FORA_DA_ORDEM: [409, "Responda à questão atual do quiz."],
             TENTATIVA_AMBIGUA: [409, "Há mais de uma tentativa em andamento para este quiz."],
+            QUESTAO_SEM_INICIO_REGISTRADO: [409, "O início desta questão não está registrado. A tentativa precisa ser verificada."],
             ALTERNATIVA_INVALIDA: [400, "A alternativa não pertence a esta questão."]
         };
 
@@ -319,6 +341,75 @@ const refazerQuiz = async (req, res) => {
     }
 };
 
+const buscarEstadoQuizPorMateria = async (req, res) => {
+    const materiaId = Number(req.params.materiaId);
+
+    if (!Number.isSafeInteger(materiaId) || materiaId <= 0) {
+        return res.status(400).json({
+            erro: {
+                codigo: "MATERIA_ID_INVALIDO",
+                mensagem: "Informe um ID de matéria válido."
+            }
+        });
+    }
+
+    try {
+        const resultado = await QuizModel.buscarEstadoQuizPorMateria(
+            req.usuario.id,
+            materiaId
+        );
+
+        // Evita reutilizar uma resposta antiga com prazo desatualizado.
+        res.set("Cache-Control", "no-store");
+
+        if (!resultado) {
+            return res.status(404).json({
+                erro: {
+                    codigo: "TENTATIVA_NAO_ENCONTRADA",
+                    mensagem: "Nenhuma tentativa encontrada para esta matéria."
+                }
+            });
+        }
+
+        if (!resultado.erro) {
+            return res.status(200).json(resultado);
+        }
+
+        const erros = {
+            TENTATIVA_AMBIGUA:
+                "Há mais de uma tentativa em andamento para esta matéria.",
+            TENTATIVA_INCOMPLETA:
+                "A tentativa não possui as 10 questões esperadas.",
+            TENTATIVA_INCONSISTENTE:
+                "A tentativa está em andamento, mas não possui questão pendente.",
+            QUESTAO_SEM_INICIO_REGISTRADO:
+                "O início desta questão não está registrado. A tentativa precisa ser verificada."
+        };
+
+        const mensagem = erros[resultado.erro];
+
+        if (mensagem) {
+            return res.status(409).json({
+                erro: {
+                    codigo: resultado.erro,
+                    mensagem
+                }
+            });
+        }
+
+        throw new Error(resultado.erro);
+    } catch (erro) {
+        console.error("Erro ao consultar estado do quiz:", erro.message);
+
+        return res.status(500).json({
+            erro: {
+                codigo: "ERRO_INTERNO",
+                mensagem: "Não foi possível consultar a tentativa do quiz."
+            }
+        });
+    }
+};
+
 module.exports = {
     listarQuizzes,
     buscarQuizPorId,
@@ -326,5 +417,6 @@ module.exports = {
     iniciarQuiz,
     responderQuiz,
     buscarResultadoQuiz,
-    refazerQuiz
+    refazerQuiz,
+    buscarEstadoQuizPorMateria
 };

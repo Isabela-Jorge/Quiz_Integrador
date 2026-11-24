@@ -10,7 +10,12 @@ const {
     listarQuizzes,
     buscarQuizPorId
 } = require("../controllers/quiz.controller");
-const { route } = require("./health.routes");
+
+const {
+    autenticar
+} = require("../middlewares/auth.middleware");
+
+router.use(autenticar);
 
 router.get("/", listarQuizzes);
 router.get("/:id", buscarQuizPorId);
