@@ -1,5 +1,7 @@
 const pool = require("../config/database");
 
+const TEMPO_QUESTAO_SEGUNDOS = 30;
+
 const listarQuizzes = async () => {
     const [rows] = await pool.query(`
         SELECT
@@ -227,7 +229,7 @@ const criarTentativaQuiz = async (usuarioId, materiaId, refazer) => {
                     // Ajusta "medio" para "media", conforme o contrato da API.
                     .replace(/^medio$/, "media"),
                 // Informa o limite ao frontend. A contagem é feita separadamente.
-                tempoLimiteSegundos: 15,
+                tempoLimiteSegundos: TEMPO_QUESTAO_SEGUNDOS,
                 // O quiz começa na primeira questão e possui 10 questões.
                 numero: 1,
                 totalQuestoes: 10
@@ -353,7 +355,8 @@ const responderQuiz = async (usuarioId, quizId, questaoId, alternativaId) => {
         }
 
         const tempoEsgotado =
-            Number(atual.tempo_decorrido_micros) >= 15000000;
+            Number(atual.tempo_decorrido_micros) >=
+            TEMPO_QUESTAO_SEGUNDOS * 1000000;
 
         // Após o prazo, registra ausência de resposta.
         const alternativaRegistradaId =
@@ -410,7 +413,7 @@ const responderQuiz = async (usuarioId, quizId, questaoId, alternativaId) => {
                     // Ajusta "medio" para "media", conforme o contrato da API.
                     .replace(/^medio$/, "media"),
                 // Informa o limite ao frontend. A contagem é feita separadamente.
-                tempoLimiteSegundos: 15,
+                tempoLimiteSegundos: TEMPO_QUESTAO_SEGUNDOS,
                 // Usa a posição gravada em tentativa_questao.
                 numero: proxima.ordem,
                 totalQuestoes: 10
@@ -608,7 +611,10 @@ const buscarEstadoQuizPorMateria = async (usuarioId, materiaId) => {
             finalizado: false,
             tempoRestanteMs: Math.max(
                 0,
-                Math.min(15000, 15000 - decorridoMs)
+                Math.min(
+                    TEMPO_QUESTAO_SEGUNDOS * 1000,
+                    TEMPO_QUESTAO_SEGUNDOS * 1000 - decorridoMs
+                )
             ),
             questaoAtual: {
                 id: atual.id,
@@ -619,7 +625,7 @@ const buscarEstadoQuizPorMateria = async (usuarioId, materiaId) => {
                     .replace(/[\u0300-\u036f]/g, "")
                     .toLowerCase()
                     .replace(/^medio$/, "media"),
-                tempoLimiteSegundos: 15,
+                tempoLimiteSegundos: TEMPO_QUESTAO_SEGUNDOS,
                 numero: atual.ordem,
                 totalQuestoes: questoes.length
             }
