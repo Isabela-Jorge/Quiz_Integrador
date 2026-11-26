@@ -23,16 +23,14 @@ import Sidebar from "./componets/Sidebar";
 // Layout das páginas internas
 function LayoutPrincipal() {
   return (
-    <div className="flex min-h-screen">
-
+    <div className="flex min-h-screen flex-col lg:flex-row">
       {/* Sidebar única */}
       <Sidebar />
 
       {/* Conteúdo das páginas */}
-      <main className="flex-1 min-w-0">
+      <main className="w-full min-w-0 flex-1">
         <Outlet />
       </main>
-
     </div>
   );
 }
