@@ -9,7 +9,8 @@ const buscarPorUsuario = async (usuario) => {
             usuario,
             email,
             senha,
-            tipo
+            tipo,
+            versao_sessao
          FROM usuario
          WHERE usuario = ?`,
         [usuario]
@@ -27,7 +28,8 @@ const buscarPorId = async (id) => {
             usuario,
             email,
             tipo,
-            avatar
+            avatar,
+            versao_sessao
          FROM usuario
          WHERE id = ?`,
         [id]
