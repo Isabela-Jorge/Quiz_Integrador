@@ -16,6 +16,8 @@ import Ranking from "./Pages/Ranking";
 import Disciplinas from "./Pages/Disciplinas";
 import Perfil from "./Pages/Perfil";
 import Quiz from "./Pages/Quiz";
+import RedefinirSenha from "./Pages/RedefinirSenha";
+import RecuperarSenha from "./Pages/RecuperarSenha";
 
 // Componentes
 import Sidebar from "./componets/Sidebar";
@@ -42,6 +44,10 @@ function App() {
 
         {/* Login */}
         <Route path="/" element={<Login />} />
+
+        <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+
+        <Route path="/recuperar-senha" element={<RecuperarSenha />} />
 
         {/* Páginas internas */}
         <Route element={<RotaProtegida />}>

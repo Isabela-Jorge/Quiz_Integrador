@@ -368,6 +368,17 @@ export default function AuthContainer() {
                   </p>
                 )}
 
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/recuperar-senha")}
+                    disabled={carregando}
+                    className="min-h-11 py-2 text-sm font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900 disabled:opacity-60"
+                  >
+                    Esqueci minha senha
+                  </button>
+                </div>
+
                 {/* BOTÃO */}
                 <div className="flex justify-center pt-2">
                   <button
