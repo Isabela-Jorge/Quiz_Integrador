@@ -65,6 +65,20 @@ const autenticar = async (req, res, next) => {
             });
         }
 
+        // Recusa tokens sem versão ou emitidos antes da troca de senha.
+        if (
+            !Number.isSafeInteger(decoded.versaoSessao) ||
+            decoded.versaoSessao < 0 ||
+            decoded.versaoSessao !== usuario.versao_sessao
+        ) {
+            return res.status(401).json({
+                erro: {
+                    codigo: "SESSAO_INVALIDADA",
+                    mensagem: "Sua sessão foi encerrada. Entre novamente."
+                }
+            });
+        }
+
         // Disponibiliza o usuário autenticado para o controller.
         req.usuario = usuario;
 

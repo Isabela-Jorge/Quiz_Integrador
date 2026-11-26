@@ -162,7 +162,8 @@ const login = async (req, res) => {
         // Gera o token de autenticação
         const token = jwt.sign(
             {
-                id: usuarioEncontrado.id
+                id: usuarioEncontrado.id,
+                versaoSessao: usuarioEncontrado.versao_sessao
             },
             process.env.JWT_SECRET,
             {
