@@ -1,0 +1,61 @@
+﻿arquivo,disciplina,modulo,questoes,alternativas
+seeds/modulo_1/questoes_banco_dados_1_dificil.sql,Bancos de Dados I,1,20,80
+seeds/modulo_1/questoes_banco_dados_1_facil.sql,Bancos de Dados I,1,20,80
+seeds/modulo_1/questoes_banco_dados_1_medio.sql,Bancos de Dados I,1,20,80
+seeds/modulo_1/questoes_ingles_instrumental_dificil.sql,Inglês Instrumental,1,20,80
+seeds/modulo_1/questoes_ingles_instrumental_facil.sql,Inglês Instrumental,1,20,80
+seeds/modulo_1/questoes_ingles_instrumental_medio.sql,Inglês Instrumental,1,20,80
+seeds/modulo_1/questoes_programacao_algoritmos_dificil.sql,Programação e Algoritmos,1,20,80
+seeds/modulo_1/questoes_programacao_algoritmos_facil.sql,Programação e Algoritmos,1,20,80
+seeds/modulo_1/questoes_programacao_algoritmos_media.sql,Programação e Algoritmos,1,20,80
+seeds/modulo_1/questoes_programacao_web1_dificil.sql,Programação Web I,1,20,80
+seeds/modulo_1/questoes_programacao_web1_facil.sql,Programação Web I,1,20,80
+seeds/modulo_1/questoes_programacao_web1_media.sql,Programação Web I,1,20,80
+seeds/modulo_1/questoes_ptic_dificil.sql,Projetos de Tecnologia de Informação e Comunicação,1,20,80
+seeds/modulo_1/questoes_ptic_facil.sql,Projetos de Tecnologia de Informação e Comunicação,1,20,80
+seeds/modulo_1/questoes_ptic_media.sql,Projetos de Tecnologia de Informação e Comunicação,1,20,80
+seeds/modulo_1/questoes_sistemas_embarcados_iot_dificil.sql,Sistemas Embarcados e IoT,1,20,80
+seeds/modulo_1/questoes_sistemas_embarcados_iot_facil.sql,Sistemas Embarcados e IoT,1,20,80
+seeds/modulo_1/questoes_sistemas_embarcados_iot_medio.sql,Sistemas Embarcados e IoT,1,20,80
+seeds/modulo_2/questoes_analise_projeto_sistemas_dificil.sql,Análise e Projeto de Sistemas,2,20,80
+seeds/modulo_2/questoes_analise_projeto_sistemas_facil.sql,Análise e Projeto de Sistemas,2,20,80
+seeds/modulo_2/questoes_analise_projeto_sistemas_medio.sql,Análise e Projeto de Sistemas,2,20,80
+seeds/modulo_2/questoes_banco_dados_2_dificil.sql,Bancos de Dados II,2,20,80
+seeds/modulo_2/questoes_banco_dados_2_facil.sql,Bancos de Dados II,2,20,80
+seeds/modulo_2/questoes_banco_dados_2_medio.sql,Bancos de Dados II,2,20,80
+seeds/modulo_2/questoes_desenvolvimento_sistemas_1_dificil.sql,Desenvolvimento de Sistemas I,2,20,80
+seeds/modulo_2/questoes_desenvolvimento_sistemas_1_facil.sql,Desenvolvimento de Sistemas I,2,20,80
+seeds/modulo_2/questoes_desenvolvimento_sistemas_1_medio.sql,Desenvolvimento de Sistemas I,2,20,80
+seeds/modulo_2/questoes_planejamento_tcc_dificil.sql,Planejamento do Trabalho de Conclusão de Curso (TCC) em Desenvolvimento de Sistemas,2,20,80
+seeds/modulo_2/questoes_planejamento_tcc_facil.sql,Planejamento do Trabalho de Conclusão de Curso (TCC) em Desenvolvimento de Sistemas,2,20,80
+seeds/modulo_2/questoes_planejamento_tcc_medio.sql,Planejamento do Trabalho de Conclusão de Curso (TCC) em Desenvolvimento de Sistemas,2,20,80
+seeds/modulo_2/questoes_programacao_aplicativos_mobile_1_dificil.sql,Programação de Aplicativos Mobile I,2,20,80
+seeds/modulo_2/questoes_programacao_aplicativos_mobile_1_facil.sql,Programação de Aplicativos Mobile I,2,20,80
+seeds/modulo_2/questoes_programacao_aplicativos_mobile_1_medio.sql,Programação de Aplicativos Mobile I,2,20,80
+seeds/modulo_2/questoes_programacao_web2_dificil.sql,Programação Web II,2,20,80
+seeds/modulo_2/questoes_programacao_web2_facil.sql,Programação Web II,2,20,80
+seeds/modulo_2/questoes_programacao_web2_medio.sql,Programação Web II,2,20,80
+seeds/modulo_2/questoes_projetos_desenvolvimento_sistemas_dificil.sql,Projetos de Desenvolvimento de Sistemas,2,20,80
+seeds/modulo_2/questoes_projetos_desenvolvimento_sistemas_facil.sql,Projetos de Desenvolvimento de Sistemas,2,20,80
+seeds/modulo_2/questoes_projetos_desenvolvimento_sistemas_medio.sql,Projetos de Desenvolvimento de Sistemas,2,20,80
+seeds/modulo_3/questoes_conduta_dificil.sql,Conduta Profissional e Relações de Trabalho,3,20,80
+seeds/modulo_3/questoes_conduta_facil.sql,Conduta Profissional e Relações de Trabalho,3,20,80
+seeds/modulo_3/questoes_conduta_medio.sql,Conduta Profissional e Relações de Trabalho,3,20,80
+seeds/modulo_3/questoes_desenvolvimento_sistemas_2_dificil.sql,Desenvolvimento de Sistemas II,3,20,80
+seeds/modulo_3/questoes_desenvolvimento_sistemas_2_facil.sql,Desenvolvimento de Sistemas II,3,20,80
+seeds/modulo_3/questoes_desenvolvimento_sistemas_2_medio.sql,Desenvolvimento de Sistemas II,3,20,80
+seeds/modulo_3/questoes_linguagem_dificil.sql,"Linguagem, Trabalho e Tecnologia",3,20,80
+seeds/modulo_3/questoes_linguagem_facil.sql,"Linguagem, Trabalho e Tecnologia",3,20,80
+seeds/modulo_3/questoes_linguagem_medio.sql,"Linguagem, Trabalho e Tecnologia",3,20,80
+seeds/modulo_3/questoes_mobile_2_dificil.sql,Programação de Aplicativos Mobile II,3,20,80
+seeds/modulo_3/questoes_mobile_2_facil.sql,Programação de Aplicativos Mobile II,3,20,80
+seeds/modulo_3/questoes_mobile_2_medio.sql,Programação de Aplicativos Mobile II,3,20,80
+seeds/modulo_3/questoes_nuvem_dificil.sql,Computação em Nuvem,3,20,80
+seeds/modulo_3/questoes_nuvem_facil.sql,Computação em Nuvem,3,20,80
+seeds/modulo_3/questoes_nuvem_medio.sql,Computação em Nuvem,3,20,80
+seeds/modulo_3/questoes_programacao_web_3_dificil.sql,Programação Web III,3,20,80
+seeds/modulo_3/questoes_programacao_web_3_facil.sql,Programação Web III,3,20,80
+seeds/modulo_3/questoes_programacao_web_3_medio.sql,Programação Web III,3,20,80
+seeds/modulo_3/questoes_tcc3_dificil.sql,Desenvolvimento do Trabalho de Conclusão de Curso (TCC) em Desenvolvimento de Sistemas,3,20,80
+seeds/modulo_3/questoes_tcc3_facil.sql,Desenvolvimento do Trabalho de Conclusão de Curso (TCC) em Desenvolvimento de Sistemas,3,20,80
+seeds/modulo_3/questoes_tcc3_medio.sql,Desenvolvimento do Trabalho de Conclusão de Curso (TCC) em Desenvolvimento de Sistemas,3,20,80
